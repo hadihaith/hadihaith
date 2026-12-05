@@ -244,10 +244,13 @@ export const GALLERY: GalleryCard[] = [
   },
   {
     id: 'mexico',
-    title: 'Mr. eduardo huller',
+    title: 'Mr. Eduardo Peña Haller',
     who: 'His Excellency the Ambassador of Mexico to Kuwait',
-    dates: 'nov 2026',
-    photos: [{ name: 'mexican', caption: 'At the francophonie festival, nov 2026' }],
+    dates: '30 nov 2026',
+    photos: [
+      { name: 'mexican-meeting', caption: 'Meeting with Ambassador Eduardo Peña Haller, 30 Nov 2026' },
+      { name: 'mexican', caption: 'At the francophonie festival, nov 2026' },
+    ],
   },
   {
     id: 'lebanon',
