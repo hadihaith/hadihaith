@@ -110,6 +110,25 @@ export const PROJECTS: Project[] = [
     frames: [px.cap, px.cap2],
   },
   {
+    id: 'civilid',
+    short: 'civil id',
+    title: 'Kuwait Civil ID Validator',
+    date: 'web tool',
+    report: 'A web tool that checks the format, encoded birth date, and checksum of a Kuwait Civil ID number to catch entry errors.',
+    stack: ['Astro', 'Django', 'Appwrite'],
+    stats: [
+      { label: 'frontend', value: 'Astro', icon: 'flag' },
+      { label: 'backend', value: 'Django', icon: 'bars' },
+      { label: 'digits', value: '12', icon: 'gauge' },
+      { label: 'numeral sets', value: '3', icon: 'trophy' },
+    ],
+    links: [
+      { label: 'open validator', href: 'https://civilid.hadihaidar.tech' },
+      { label: 'source', href: 'https://github.com/hadihaith/KWCivilIDvalidator' },
+    ],
+    frames: [px.civilId],
+  },
+  {
     id: 'ttt',
     short: 'tictactoe',
     title: 'TicTacToe',

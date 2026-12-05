@@ -80,6 +80,21 @@ export const cap2 = cap.map((r, i) =>
   i >= 4 && i <= 7 ? r.slice(0, 9) + (i === 7 ? '.pp' : '..p') : r,
 )
 
+export const civilId = [
+  '............',
+  '............',
+  '.vvvvvvvvvv.',
+  'v..........v',
+  'v..pp.aaaa.v',
+  'v..pp......v',
+  'v.....tttt.v',
+  'v.pttp.....v',
+  'v.pttp.ttt.v',
+  'v..........v',
+  '.vvvvvvvvvv.',
+  '............',
+]
+
 export const ttt = [
   'p.pvtttv....',
   '.p.vt.tv....',
