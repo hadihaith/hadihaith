@@ -245,6 +245,16 @@ export const GALLERY: GalleryCard[] = [
     ],
   },
   {
+    id: 'japan',
+    title: 'Mr. kenichiro mukai',
+    who: 'His Excellency the Ambassador of Japan to Kuwait',
+    dates: 'dec 8, 2026',
+    photos: [
+      { name: 'mukai-handshake', caption: 'Shaking hands with Ambassador Kenichiro Mukai, dec 8, 2026' },
+      { name: 'mukai-outdoors', caption: 'Outside with Ambassador Kenichiro Mukai, dec 8, 2026' },
+    ],
+  },
+  {
     id: 'swiss',
     title: 'Mr. tiziano balmelli',
     who: 'His Excellency the Ambassador of Switzerland to Kuwait',
