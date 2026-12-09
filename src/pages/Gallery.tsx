@@ -31,6 +31,7 @@ function Card({ card, index, onOpen }: { card: GalleryCard; index: number; onOpe
                   width={p.w}
                   height={p.h}
                   alt={ph.caption}
+                  style={ph.focus ? { objectPosition: ph.focus } : undefined}
                   loading="lazy"
                   decoding="async"
                 />

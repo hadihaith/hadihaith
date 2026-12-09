@@ -107,6 +107,14 @@
     640,
     853
   ],
+  "myanmar-meeting-1280": [
+    1280,
+    959
+  ],
+  "myanmar-meeting-640": [
+    640,
+    479
+  ],
   "rennes-campus-1280": [
     1280,
     854
@@ -130,6 +138,14 @@
   "rennes-trip-640": [
     640,
     480
+  ],
+  "south-africa-meeting-1280": [
+    1280,
+    1062
+  ],
+  "south-africa-meeting-640": [
+    640,
+    531
   ],
   "swiss-1280": [
     800,

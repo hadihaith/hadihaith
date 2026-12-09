@@ -224,7 +224,7 @@ export type GalleryCard = {
   who: string
   dates: string
   feature?: boolean
-  photos: { name: string; caption: string }[]
+  photos: { name: string; caption: string; focus?: string }[]
 }
 
 export const GALLERY: GalleryCard[] = [
@@ -243,6 +243,20 @@ export const GALLERY: GalleryCard[] = [
       { name: 'francophonie-venue', caption: 'The festival venue, nov 2026' },
       { name: 'french-embassy-plaque', caption: 'Ambassade de France, jun 2026' },
     ],
+  },
+  {
+    id: 'south-africa',
+    title: 'Mr. Raymond Michael Medhurst',
+    who: 'His Excellency the Ambassador of the Republic of South Africa to the State of Kuwait',
+    dates: '9 dec 2026',
+    photos: [{ name: 'south-africa-meeting', caption: 'Meeting with Ambassador Raymond Michael Medhurst, 9 Dec 2026' }],
+  },
+  {
+    id: 'myanmar',
+    title: 'U Min Thein',
+    who: 'His Excellency the Ambassador of the Republic of the Union of Myanmar to the State of Kuwait',
+    dates: '9 dec 2026',
+    photos: [{ name: 'myanmar-meeting', caption: 'Meeting with Ambassador U Min Thein, 9 Dec 2026', focus: '36% center' }],
   },
   {
     id: 'swiss',
