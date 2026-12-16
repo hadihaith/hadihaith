@@ -247,11 +247,11 @@ export const GALLERY: GalleryCard[] = [
     ],
   },
   {
-    id: 'greece',
-    title: 'Mr. Ioannis Plotas',
-    who: 'His Excellency the Ambassador of Greece to the State of Kuwait',
+    id: 'germany',
+    title: 'Dr. Dirk Rotenberg',
+    who: 'His Excellency the Ambassador of Germany to the State of Kuwait',
     dates: '16 dec 2026',
-    photos: [{ name: 'greece-meeting', caption: 'Meeting with Ambassador Ioannis Plotas, 16 Dec 2026' }],
+    photos: [{ name: 'germany-meeting', caption: 'Meeting with Ambassador Dirk Rotenberg, 16 Dec 2026' }],
   },
   {
     id: 'usa',
