@@ -232,9 +232,11 @@ export const GALLERY: GalleryCard[] = [
     id: 'france',
     title: 'mr. olivier gauvin',
     who: 'His Excellency the Ambassador of France to Kuwait',
-    dates: 'jun 2026 · sep 2026 · nov 2026',
+    dates: 'jun 2026 · sep 2026 · nov 2026 · 15–16 dec 2026',
     feature: true,
     photos: [
+      { name: 'french-diwan', caption: 'At Diwan Alshamlan, 16 Dec 2026' },
+      { name: 'french-dasman', caption: 'At Dasman Diabetes Institute, 15 Dec 2026' },
       { name: 'french-festival', caption: 'At the francophonie festival, nov 2026' },
       { name: 'french-sep', caption: 'With the French ambassador, sep 2026' },
       { name: 'french-embassy', caption: 'At the French embassy, jun 2026' },
@@ -243,6 +245,20 @@ export const GALLERY: GalleryCard[] = [
       { name: 'francophonie-venue', caption: 'The festival venue, nov 2026' },
       { name: 'french-embassy-plaque', caption: 'Ambassade de France, jun 2026' },
     ],
+  },
+  {
+    id: 'greece',
+    title: 'Mr. Ioannis Plotas',
+    who: 'His Excellency the Ambassador of Greece to the State of Kuwait',
+    dates: '16 dec 2026',
+    photos: [{ name: 'greece-meeting', caption: 'Meeting with Ambassador Ioannis Plotas, 16 Dec 2026' }],
+  },
+  {
+    id: 'usa',
+    title: 'Mr. Steven Butler',
+    who: 'His Excellency the Chargé d’Affaires of the Embassy of the United States of America to the State of Kuwait',
+    dates: '16 dec 2026',
+    photos: [{ name: 'usa-meeting', caption: 'Meeting with Chargé d’Affaires Steven Butler, 16 Dec 2026' }],
   },
   {
     id: 'south-africa',
