@@ -232,10 +232,10 @@ html.locked { position: relative; overflow: hidden; height: 100%; }
 .visor { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; animation: visor-end 0s 620ms forwards; }
 .visor::before, .visor::after {
   content: ''; position: absolute; left: 0; right: 0; height: 50.2%; background: var(--surface-black);
-  animation: 620ms cubic-bezier(0.7, 0, 0.2, 1) forwards;
 }
-.visor::before { top: 0; border-bottom: 2px solid var(--accent); box-shadow: 0 0 3rem rgb(46 230 125 / 0.55); animation-name: visor-up; }
-.visor::after { bottom: 0; border-top: 2px solid var(--accent); box-shadow: 0 0 3rem rgb(46 230 125 / 0.55); animation-name: visor-down; }
+/* Each animation names its keyframes in the shorthand: the minifier turns a nameless one into `none`. */
+.visor::before { top: 0; border-bottom: 2px solid var(--accent); box-shadow: 0 0 3rem rgb(46 230 125 / 0.55); animation: visor-up 620ms cubic-bezier(0.7, 0, 0.2, 1) forwards; }
+.visor::after { bottom: 0; border-top: 2px solid var(--accent); box-shadow: 0 0 3rem rgb(46 230 125 / 0.55); animation: visor-down 620ms cubic-bezier(0.7, 0, 0.2, 1) forwards; }
 @keyframes visor-up { 0%, 12% { transform: none; } 100% { transform: translateY(-112%); } }
 @keyframes visor-down { 0%, 12% { transform: none; } 100% { transform: translateY(112%); } }
 @keyframes visor-end { to { visibility: hidden; } }
