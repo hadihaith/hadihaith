@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ==================== 1. HOOD & CLOAK ENGRAVING ==================== -->
+  <g stroke="#9fb8aa">
+    <!-- Outer peaked cowl & cloak silhouette -->
+    <path d="M512 68
+             C562 96 638 144 708 214
+             C778 286 814 388 830 502
+             C844 602 856 694 888 784
+             C902 824 912 858 914 888
+             C852 908 758 920 656 916
+             C604 914 558 908 512 908
+             C466 908 420 914 368 916
+             C266 920 172 908 110 888
+             C112 858 122 824 136 784
+             C168 694 180 602 194 502
+             C210 388 246 286 316 214
+             C386 144 462 96 512 68Z"
+          stroke-width="3.2" opacity="0.78"/>
+
+    <!-- Center cowl ridge -->
+    <path d="M512 72 L512 144" stroke-width="2.2" opacity="0.65"/>
+
+    <!-- Inner cowl arch -->
+    <path d="M512 144
+             C598 152 688 188 738 258
+             C776 312 786 392 778 492
+             C768 614 748 724 702 798
+             C646 842 580 854 512 856
+             C444 854 378 842 322 798
+             C276 724 256 614 246 492
+             C238 392 248 312 286 258
+             C336 188 426 152 512 144Z"
+          stroke-width="2.6" opacity="0.72"/>
+
+    <!-- Flowing cloth fold hairlines (left) -->
+    <g stroke-width="1.9" opacity="0.52">
+      <path d="M478 96 C380 154 276 244 236 378 C210 468 206 588 182 710"/>
+      <path d="M342 192 C272 262 232 356 220 462"/>
+      <path d="M294 264 C248 336 224 432 212 540"/>
+      <path d="M214 590 C206 664 196 728 176 786"/>
+      <path d="M174 848 C258 874 366 890 486 892"/>
+    </g>
+
+    <!-- Flowing cloth fold hairlines (right) -->
+    <g stroke-width="1.9" opacity="0.52">
+      <path d="M546 96 C644 154 748 244 788 378 C814 468 818 588 842 710"/>
+      <path d="M682 192 C752 262 792 356 804 462"/>
+      <path d="M730 264 C776 336 800 432 812 540"/>
+      <path d="M810 590 C818 664 828 728 848 786"/>
+      <path d="M850 848 C766 874 658 890 538 892"/>
+    </g>
+  </g>
+
+  <!-- ==================== 2. FORGED IRON MASK ENGRAVING ==================== -->
+  <g stroke="#dfe8e2">
+    <!-- Outer mask silhouette -->
+    <path d="M512 198
+             L632 220 L702 288 L732 406 L720 522 L690 636 L638 732 L572 780 L512 788
+             L452 780 L386 732 L334 636 L304 522 L292 406 L322 288 L392 220 Z"
+          stroke-width="3.2" opacity="0.92"/>
+
+    <!-- Forehead plate bevel & vertical crest -->
+    <path d="M512 216 L402 238 L340 302 L320 384" stroke-width="1.8" opacity="0.48"/>
+    <path d="M512 216 L622 238 L684 302 L704 384" stroke-width="1.8" opacity="0.48"/>
+    <path d="M512 200 L512 356" stroke-width="2.1" opacity="0.68"/>
+    <path d="M412 232 L404 334" stroke-width="1.8" opacity="0.55"/>
+    <path d="M612 232 L620 334" stroke-width="1.8" opacity="0.55"/>
+
+    <!-- Heavy furrowed brow plates -->
+    <path d="M512 356 L326 322 L308 386 L486 422 L512 414" stroke-width="2.6" opacity="0.88"/>
+    <path d="M512 356 L698 322 L716 386 L538 422 L512 414" stroke-width="2.6" opacity="0.88"/>
+
+    <!-- Eye socket frames -->
+    <path d="M332 396 L484 426 L472 482 L352 464 Z" stroke-width="2.0" opacity="0.72"/>
+    <path d="M692 396 L540 426 L552 482 L672 464 Z" stroke-width="2.0" opacity="0.72"/>
+
+    <!-- Sculpted trapezoidal nose bridge & under-nose bevel -->
+    <path d="M494 360 L466 530 L512 560 L558 530 L530 360 Z" stroke-width="2.5" opacity="0.9"/>
+    <path d="M512 364 L512 558" stroke-width="1.8" opacity="0.58"/>
+    <path d="M466 530 L482 566 L512 576 L542 566 L558 530" stroke-width="1.8" opacity="0.62"/>
+
+    <!-- Cheekbone & jaw armor plate seams -->
+    <g stroke-width="2.0" opacity="0.68">
+      <path d="M312 468 L412 490 L436 558"/>
+      <path d="M712 468 L612 490 L588 558"/>
+      <path d="M352 624 L402 580"/>
+      <path d="M672 624 L622 580"/>
+    </g>
+
+    <!-- Delicate single-stroke cheek hatching (3 clean strokes per cheek) -->
+    <g stroke-width="1.5" opacity="0.44">
+      <line x1="336" y1="504" x2="386" y2="516"/>
+      <line x1="338" y1="522" x2="388" y2="534"/>
+      <line x1="342" y1="540" x2="384" y2="550"/>
+      <line x1="688" y1="504" x2="638" y2="516"/>
+      <line x1="686" y1="522" x2="636" y2="534"/>
+      <line x1="682" y1="540" x2="640" y2="550"/>
+    </g>
+
+    <!-- Protruding mouth guard bezel -->
+    <path d="M512 568 L398 584 L382 652 L408 726 L512 738 L616 726 L642 652 L626 584 Z"
+          stroke-width="2.6" opacity="0.88"/>
+    <path d="M402 586 L512 572 L622 586" stroke-width="1.8" opacity="0.52"/>
+
+    <!-- 8 crisp single-outline vertical respirator slots -->
+    <g stroke-width="1.9" opacity="0.82">
+      <path d="M418 614 L429 612 L434 704 L424 702 Z"/>
+      <path d="M442 608 L455 606 L458 708 L446 706 Z"/>
+      <path d="M467 604 L481 603 L482 710 L469 709 Z"/>
+      <path d="M493 602 L506 602 L506 712 L494 711 Z"/>
+      <path d="M518 602 L531 602 L530 711 L518 712 Z"/>
+      <path d="M543 603 L557 604 L555 709 L542 710 Z"/>
+      <path d="M569 606 L582 608 L578 706 L566 708 Z"/>
+      <path d="M595 612 L606 614 L600 702 L590 704 Z"/>
+    </g>
+
+    <!-- 14 crisp single-ring circular steel rivets -->
+    <g stroke-width="2.0" opacity="0.86">
+      <circle cx="512" cy="222" r="6.2"/>
+      <circle cx="422" cy="238" r="5.8"/>
+      <circle cx="602" cy="238" r="5.8"/>
+      <circle cx="342" cy="302" r="5.8"/>
+      <circle cx="682" cy="302" r="5.8"/>
+      <circle cx="314" cy="406" r="5.6"/>
+      <circle cx="710" cy="406" r="5.6"/>
+      <circle cx="324" cy="522" r="5.6"/>
+      <circle cx="700" cy="522" r="5.6"/>
+      <circle cx="358" cy="634" r="5.6"/>
+      <circle cx="666" cy="634" r="5.6"/>
+      <circle cx="410" cy="726" r="5.4"/>
+      <circle cx="614" cy="726" r="5.4"/>
+      <circle cx="512" cy="762" r="6.0"/>
+    </g>
+  </g>
+
+  <!-- ==================== 3. SOVEREIGN GOLD CLASPS & CHAIN ENGRAVING ==================== -->
+  <g stroke="#e2be67">
+    <!-- Interlocking oval gold chain links -->
+    <g stroke-width="2.3" opacity="0.9">
+      <rect x="304" y="810" width="44" height="22" rx="11" transform="rotate(19 326 821)"/>
+      <rect x="342" y="822" width="44" height="22" rx="11" transform="rotate(15 364 833)"/>
+      <rect x="382" y="832" width="44" height="22" rx="11" transform="rotate(11 404 843)"/>
+      <rect x="424" y="840" width="44" height="22" rx="11" transform="rotate(7 446 851)"/>
+      <rect x="466" y="844" width="44" height="22" rx="11" transform="rotate(2 488 855)"/>
+      <rect x="514" y="844" width="44" height="22" rx="11" transform="rotate(-2 536 855)"/>
+      <rect x="556" y="840" width="44" height="22" rx="11" transform="rotate(-7 578 851)"/>
+      <rect x="598" y="832" width="44" height="22" rx="11" transform="rotate(-11 620 843)"/>
+      <rect x="638" y="822" width="44" height="22" rx="11" transform="rotate(-15 660 833)"/>
+      <rect x="676" y="810" width="44" height="22" rx="11" transform="rotate(-19 698 821)"/>
+    </g>
+
+    <!-- Left ornate medallion engraving -->
+    <g transform="translate(252 812)">
+      <circle r="62" stroke-width="3.0" opacity="0.95"/>
+      <circle r="48" stroke-width="2.0" opacity="0.82"/>
+      <circle r="39" stroke-width="1.4" opacity="0.6"/>
+      <g stroke-width="1.8" opacity="0.82">
+        <line x1="0" y1="-38" x2="0" y2="-18"/>
+        <line x1="0" y1="38" x2="0" y2="18"/>
+        <line x1="-38" y1="0" x2="-18" y2="0"/>
+        <line x1="38" y1="0" x2="18" y2="0"/>
+        <line x1="-27" y1="-27" x2="-13" y2="-13"/>
+        <line x1="27" y1="-27" x2="13" y2="-13"/>
+        <line x1="-27" y1="27" x2="-13" y2="13"/>
+        <line x1="27" y1="27" x2="13" y2="13"/>
+      </g>
+      <circle r="18" stroke-width="2.2" opacity="0.92"/>
+    </g>
+
+    <!-- Right ornate medallion engraving -->
+    <g transform="translate(772 812)">
+      <circle r="62" stroke-width="3.0" opacity="0.95"/>
+      <circle r="48" stroke-width="2.0" opacity="0.82"/>
+      <circle r="39" stroke-width="1.4" opacity="0.6"/>
+      <g stroke-width="1.8" opacity="0.82">
+        <line x1="0" y1="-38" x2="0" y2="-18"/>
+        <line x1="0" y1="38" x2="0" y2="18"/>
+        <line x1="-38" y1="0" x2="-18" y2="0"/>
+        <line x1="38" y1="0" x2="18" y2="0"/>
+        <line x1="-27" y1="-27" x2="-13" y2="-13"/>
+        <line x1="27" y1="-27" x2="13" y2="-13"/>
+        <line x1="-27" y1="27" x2="-13" y2="13"/>
+        <line x1="27" y1="27" x2="13" y2="13"/>
+      </g>
+      <circle r="18" stroke-width="2.2" opacity="0.92"/>
+    </g>
+  </g>
+</svg>

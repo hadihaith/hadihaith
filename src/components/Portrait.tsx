@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Rise } from '../engine/Reveal'
 import { REVEAL } from '../engine/spring'
-import { Brackets } from './Shared'
 import portrait from '../media/portrait.jpg'
 
 /**
- * The official portrait, framed in the site's corner brackets. The photo was
+ * The official portrait, framed in one of the site's forged plates. The photo was
  * edited with AI, and says so: the "AI" chip shows a note on hover, on
  * keyboard focus, or on a tap (touch has no hover).
  */
@@ -29,10 +28,9 @@ export default function Portrait({ delay = 0 }: { delay?: number }) {
   return (
     <Rise className="portrait-rise" delay={delay} y="1.25rem" config={REVEAL} enabled>
       <figure ref={root} className="portrait">
-        <div className="portrait-frame">
-          <img src={portrait} width={768} height={1024} alt="Portrait of Hadi Haidar (AI-edited photo)" decoding="async" />
+        <div className="forged portrait-frame">
+          <img src={portrait} width={768} height={1024} alt="Portrait of Hadi Haidar (AI-edited photo)" decoding="async" fetchPriority="high" />
         </div>
-        <Brackets />
         <button
           type="button"
           className={`portrait-ai${open ? ' is-open' : ''}`}

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import PageHead from '../components/PageHead'
 import Footer from '../sections/Footer'
-import { Arrow, Chequer } from '../components/Shared'
+import { Arrow, Shards, Title } from '../components/Shared'
 import Viewer, { type Slide } from '../components/Viewer'
-import { Rise, Split } from '../engine/Reveal'
+import { Rise } from '../engine/Reveal'
 import { CERTS, ISSUERS, type Cert, type Issuer } from '../data'
-import { certImage, logo } from '../media'
+import { logo } from '../logos'
+import { certImage } from '../certMedia'
+import { roman } from '../roman'
 import { landed } from '../router'
 
 /** Issuers in the order they first appear, with how many certificates each gave. */
@@ -37,10 +39,10 @@ function Logo({ from, className }: { from: Issuer; className: string }) {
 function CertCard({ cert, index, onView }: { cert: Cert; index: number; onView: () => void }) {
   return (
     <Rise as="li" className="ct-slot" delay={(index % 3) * 90} y="1.5rem" mode="once">
-      <article className="ct-card">
+      <article className="forged ct-card">
         <span className="ct-top">
           <Logo from={cert.from} className="ct-logo" />
-          <span className="ct-round">r{String(index + 1).padStart(2, '0')}</span>
+          <span className="ct-round">{roman(index + 1)}</span>
         </span>
         <h3 className="ct-title">{cert.title}</h3>
         <span className="ct-issuer">
@@ -48,10 +50,10 @@ function CertCard({ cert, index, onView }: { cert: Cert; index: number; onView: 
           <span className="ct-date">{cert.date}</span>
         </span>
         <span className="ct-foot">
-          <button type="button" className="ct-action ct-view" onClick={onView} aria-label={`View the ${cert.title} certificate`}>
-            view
+          <button type="button" className="btn ct-view" onClick={onView} aria-label={`View the ${cert.title} certificate`}>
+            <span>view</span>
           </button>
-          <a className="ct-action ct-verify" href={cert.href} target="_blank" rel="noreferrer" aria-label={`Verify ${cert.title} on the ${cert.issuer} site`}>
+          <a className="text-link ct-verify" href={cert.href} target="_blank" rel="noreferrer" aria-label={`Verify ${cert.title} on the ${cert.issuer} site`}>
             verify
             <Arrow />
           </a>
@@ -84,17 +86,9 @@ export default function Certificates() {
         }}
       />
       <section className="certs" aria-labelledby="certs-title">
-        <Chequer carry="light" className="chequer-certs" />
+        <Shards carry="cloak" />
         <div className="certs-inner">
-          <h2 id="certs-title" className="certs-title">
-            <Split text="oldest" delay={0} />
-            <span className="title-last">
-              <Split text="first" delay={130} />
-              <Rise as="span" className="title-stop" delay={240} fadeOnly>
-                .
-              </Rise>
-            </span>
-          </h2>
+          <Title id="certs-title" lines={['oldest', 'first']} />
 
           <Rise as="ul" className="ct-issuers" delay={200} aria-label="Issuers">
             {issuers.map((i) => (

@@ -12,6 +12,7 @@ import Lenis from 'lenis'
  */
 type Sub = { cb: (time: number) => void; rate: () => number; last: number }
 const subs = new Set<Sub>()
+const snapshot: Sub[] = []
 let raf = 0
 let timer = 0
 
@@ -26,12 +27,16 @@ const schedule = (now: number) => {
 
 const loop = (time: number) => {
   raf = 0
-  for (const s of [...subs]) {
+  snapshot.length = 0
+  for (const s of subs) snapshot.push(s)
+  for (let i = 0; i < snapshot.length; i++) {
+    const s = snapshot[i]
     if (time - s.last > s.rate()) {
       s.last = time
       s.cb(time)
     }
   }
+  snapshot.length = 0
   if (!raf && !timer) schedule(time)
 }
 

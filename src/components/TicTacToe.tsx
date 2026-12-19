@@ -30,7 +30,7 @@ const computerMove = (b: Cell[]): number => {
   return [1, 3, 5, 7].find((i) => !b[i])!
 }
 
-/** The playable screen on the workshop's device. */
+/** The playable screen on the last project card. */
 export default function TicTacToe() {
   const [board, setBoard] = useState<Cell[]>(Array(9).fill(null))
   const [score, setScore] = useState({ you: 0, me: 0 })
@@ -73,8 +73,8 @@ export default function TicTacToe() {
         <span>
           {score.you}–{score.me}
         </span>
-        <button type="button" className="ttt-reset" onClick={() => setBoard(Array(9).fill(null))}>
-          {over ? 'again' : 'reset'}
+        <button type="button" className="btn ttt-reset" onClick={() => setBoard(Array(9).fill(null))}>
+          <span>{over ? 'again' : 'reset'}</span>
         </button>
       </div>
     </div>

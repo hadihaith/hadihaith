@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Rise, Split } from '../engine/Reveal'
-import { COPY_FAST, REVEAL, TYPE, easeInOutSine, easeOutCubic, easeOutQuad } from '../engine/spring'
+import { REVEAL, TYPE, easeInOutSine, easeOutCubic, easeOutQuad } from '../engine/spring'
 import { useMedia, useVisibleLoop } from '../engine/hooks'
 import { CAP_30, reducedMotion, subscribe } from '../engine/ticker'
-import { Arrow, Chequer, readToken } from '../components/Shared'
+import { Arrow, Shards, Title, readToken } from '../components/Shared'
 import { CERTS, ISSUERS, PROJECTS } from '../data'
-import { logo } from '../media'
+import { logo } from '../logos'
 import { follow, url } from '../router'
 import {
   CIRCUIT_MARKERS, CIRCUIT_PATH, CIRCUIT_STEP, CUMULATIVE, getDots, DOT_LATTICE, type DotField, DOT_RADIUS, FLAG, TOTAL, TRACK_BOX, TRACK_D, distanceAtTime,
-  type Point,
 } from './circuit'
 
 type Rgb = readonly [number, number, number]
-const ACCENT: Rgb = [2, 210, 227]
-const WHITE: Rgb = [255, 255, 255]
+const ACCENT: Rgb = [46, 230, 125]
+const WHITE: Rgb = [235, 255, 242]
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
   Math.round(a[0] + (b[0] - a[0]) * t),
   Math.round(a[1] + (b[1] - a[1]) * t),
@@ -23,6 +22,10 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 const BRIGHT = mix(ACCENT, WHITE, 0.55)
 const rgba = ([r, g, b]: Rgb, alpha: number) => `rgb(${r} ${g} ${b} / ${alpha})`
 const css = ([r, g, b]: Rgb) => `rgb(${r} ${g} ${b})`
+const WHITE_CSS = css(WHITE)
+const BRIGHT_CSS = css(BRIGHT)
+const HEAT_LUT_SIZE = 32
+const HEAT_LUT = Array.from({ length: HEAT_LUT_SIZE }, (_, i) => css(mix(ACCENT, BRIGHT, 0.34 + (i / (HEAT_LUT_SIZE - 1)) * 0.16)))
 
 /* ---------- The lap trace ---------- */
 const LAP_MS = 6000
@@ -34,57 +37,83 @@ const MARKER_POP_UNITS = 90
 const CUT_ALONG = 20
 const CUT_ACROSS = 22
 
+const trailState = { count: 0, tipX: 0, tipY: 0, hasTip: false }
 const trailUpTo = (distance: number) => {
-  const out: Point[] = []
+  let count = 0
+  let tipX = 0
+  let tipY = 0
+  let hasTip = false
   for (let i = 0; i < CIRCUIT_PATH.length; i += 1) {
     if (CUMULATIVE[i] <= distance) {
-      out.push(CIRCUIT_PATH[i])
+      count = i + 1
       continue
     }
-    const a = CIRCUIT_PATH[i - 1], b = CIRCUIT_PATH[i]
-    const ratio = (distance - CUMULATIVE[i - 1]) / (CUMULATIVE[i] - CUMULATIVE[i - 1])
-    out.push([a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio])
+    if (i > 0) {
+      const a = CIRCUIT_PATH[i - 1], b = CIRCUIT_PATH[i]
+      const ratio = (distance - CUMULATIVE[i - 1]) / (CUMULATIVE[i] - CUMULATIVE[i - 1])
+      tipX = a[0] + (b[0] - a[0]) * ratio
+      tipY = a[1] + (b[1] - a[1]) * ratio
+      hasTip = true
+    }
     break
   }
-  return out
+  if (!hasTip && count > 0) {
+    const last = CIRCUIT_PATH[count - 1]
+    tipX = last[0]
+    tipY = last[1]
+  }
+  trailState.count = count
+  trailState.tipX = tipX
+  trailState.tipY = tipY
+  trailState.hasTip = hasTip
+  return trailState
 }
-const stroke = (c: CanvasRenderingContext2D, points: Point[], from = 0) => {
+const strokeTrail = (c: CanvasRenderingContext2D, count: number, tipX: number, tipY: number, hasTip: boolean, from = 0) => {
+  const total = count + (hasTip ? 1 : 0)
+  if (total - from < 2) return
   c.beginPath()
-  c.moveTo(points[from][0], points[from][1])
-  for (let i = from + 1; i < points.length; i += 1) c.lineTo(points[i][0], points[i][1])
+  if (from < count) {
+    c.moveTo(CIRCUIT_PATH[from][0], CIRCUIT_PATH[from][1])
+    for (let i = from + 1; i < count; i += 1) c.lineTo(CIRCUIT_PATH[i][0], CIRCUIT_PATH[i][1])
+    if (hasTip) c.lineTo(tipX, tipY)
+  } else {
+    c.moveTo(tipX, tipY)
+  }
   c.stroke()
 }
-const drawTrail = (c: CanvasRenderingContext2D, points: Point[], heat: number) => {
-  if (points.length < 2) return
+const drawTrail = (c: CanvasRenderingContext2D, count: number, tipX: number, tipY: number, hasTip: boolean, heat: number) => {
+  const total = count + (hasTip ? 1 : 0)
+  if (total < 2) return
   c.lineCap = 'round'
   c.lineJoin = 'round'
   c.save()
   c.globalCompositeOperation = 'lighter'
   c.strokeStyle = rgba(ACCENT, 0.05)
   c.lineWidth = GLOW_WIDTH
-  stroke(c, points)
+  strokeTrail(c, count, tipX, tipY, hasTip)
   c.strokeStyle = rgba(ACCENT, 0.1)
   c.lineWidth = GLOW_WIDTH * 0.45
-  stroke(c, points)
+  strokeTrail(c, count, tipX, tipY, hasTip)
   c.restore()
   const head = Math.max(2, Math.round(HEAD_UNITS / CIRCUIT_STEP))
-  const from = Math.max(0, points.length - head)
-  const tip = points[points.length - 1]
-  const hot = c.createLinearGradient(points[from][0], points[from][1], tip[0], tip[1])
+  const from = Math.max(0, total - head)
+  const fromPt = CIRCUIT_PATH[Math.min(from, count - 1)]
+  const hot = c.createLinearGradient(fromPt[0], fromPt[1], tipX, tipY)
   hot.addColorStop(0, rgba(ACCENT, 0))
   hot.addColorStop(0.45, rgba(ACCENT, 0.9))
   hot.addColorStop(1, rgba(mix(ACCENT, BRIGHT, heat), 1))
   c.strokeStyle = hot
   c.lineWidth = LINE_WIDTH
-  stroke(c, points, from)
-  const coreFrom = Math.max(0, points.length - Math.round(head * 0.42))
-  if (points.length - coreFrom > 1) {
-    const core = c.createLinearGradient(points[coreFrom][0], points[coreFrom][1], tip[0], tip[1])
+  strokeTrail(c, count, tipX, tipY, hasTip, from)
+  const coreFrom = Math.max(0, total - Math.round(head * 0.42))
+  if (total - coreFrom > 1) {
+    const corePt = CIRCUIT_PATH[Math.min(coreFrom, count - 1)]
+    const core = c.createLinearGradient(corePt[0], corePt[1], tipX, tipY)
     core.addColorStop(0, rgba(BRIGHT, 0))
     core.addColorStop(1, rgba(WHITE, 0.95 * heat))
     c.strokeStyle = core
     c.lineWidth = LINE_WIDTH * 0.38
-    stroke(c, points, coreFrom)
+    strokeTrail(c, count, tipX, tipY, hasTip, coreFrom)
   }
 }
 
@@ -147,6 +176,7 @@ function Halftone(props: { armed: boolean; sectionRef: React.RefObject<HTMLEleme
 
 function HalftoneField({ armed, sectionRef }: { armed: boolean; sectionRef: React.RefObject<HTMLElement | null> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
   const baked = useRef<HTMLCanvasElement | null>(null)
   const wake = useRef<() => void>(() => {})
   const { level, active, inList } = useMemo(() => ({
@@ -179,7 +209,8 @@ function HalftoneField({ armed, sectionRef }: { armed: boolean; sectionRef: Reac
     const canvas = canvasRef.current
     const bake = baked.current
     if (!canvas || !bake || !canvas.width) return
-    const c = canvas.getContext('2d')!
+    const c = ctxRef.current ?? (ctxRef.current = canvas.getContext('2d'))
+    if (!c) return
     const scale = canvas.width / 1440
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, canvas.width, canvas.height)
@@ -204,7 +235,12 @@ function HalftoneField({ armed, sectionRef }: { armed: boolean; sectionRef: Reac
       if ((columns[idx] + rows[idx]) & 1) continue
       const t = Math.min(1, (value - THRESHOLD) / span)
       const side = DOT_LATTICE.pitchX * (CHEQUER_SEED + (CHEQUER_FILL - CHEQUER_SEED) * t)
-      c.fillStyle = css(value > 0.8 ? WHITE : value > 0.5 ? BRIGHT : mix(ACCENT, BRIGHT, value))
+      if (value > 0.8) c.fillStyle = WHITE_CSS
+      else if (value > 0.5) c.fillStyle = BRIGHT_CSS
+      else {
+        const li = Math.max(0, Math.min(HEAT_LUT_SIZE - 1, Math.round(((value - 0.34) / 0.16) * (HEAT_LUT_SIZE - 1))))
+        c.fillStyle = HEAT_LUT[li]
+      }
       c.fillRect(points[idx * 2] - side / 2, points[idx * 2 + 1] - side / 2, side, side)
     }
   }, [active, level])
@@ -289,13 +325,17 @@ function HalftoneField({ armed, sectionRef }: { armed: boolean; sectionRef: Reac
       const i1 = Math.ceil((sx + reach - DOT_LATTICE.originX) / DOT_LATTICE.pitchX)
       const j0 = Math.floor((sy - reach - DOT_LATTICE.originY) / DOT_LATTICE.pitchY)
       const j1 = Math.ceil((sy + reach - DOT_LATTICE.originY) / DOT_LATTICE.pitchY)
+      const reachSq = reach * reach
       for (let j = Math.max(minJ, j0); j <= Math.min(minJ + h - 1, j1); j++) {
         const row = (j - minJ) * w
         for (let i = Math.max(minI, i0); i <= Math.min(minI + w - 1, i1); i++) {
           const idx = cell[row + (i - minI)]
           if (idx < 0) continue
-          const d = Math.hypot(points[idx * 2] - sx, points[idx * 2 + 1] - sy)
-          add(idx, falloff(d / reach) * heat)
+          const dx = points[idx * 2] - sx
+          const dy = points[idx * 2 + 1] - sy
+          const d2 = dx * dx + dy * dy
+          if (d2 >= reachSq) continue
+          add(idx, falloff(Math.sqrt(d2) / reach) * heat)
         }
       }
     }
@@ -392,6 +432,7 @@ function Stage({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null>
   const frameRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const trace = useRef<HTMLCanvasElement>(null)
+  const traceCtx = useRef<CanvasRenderingContext2D | null>(null)
   const lapMask = useRef<SVGPathElement>(null)
   const ping = useRef<SVGCircleElement>(null)
   const grid = useRef<SVGGElement>(null)
@@ -408,26 +449,25 @@ function Stage({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null>
   const render = useCallback(() => {
     const canvas = trace.current
     if (!canvas) return
-    const c = canvas.getContext('2d')
+    const c = traceCtx.current ?? (traceCtx.current = canvas.getContext('2d'))
     if (!c) return
     c.setTransform(canvas.width / 1440, 0, 0, canvas.height / 800, 0, 0)
     const padding = 40
     c.clearRect(TRACK_BOX.x - padding, TRACK_BOX.y - padding, TRACK_BOX.width + padding * 2, TRACK_BOX.height + padding * 2)
     const distance = distanceAtTime(lap.current)
-    const points = trailUpTo(distance)
+    const { count, tipX, tipY, hasTip } = trailUpTo(distance)
     const h = heat.current
-    if (points.length > 1) {
-      drawTrail(c, points, h)
-      const [tx, ty] = points[points.length - 1]
+    if (count + (hasTip ? 1 : 0) > 1) {
+      drawTrail(c, count, tipX, tipY, hasTip, h)
       c.save()
       c.globalCompositeOperation = 'lighter'
-      const spark = c.createRadialGradient(tx, ty, 0, tx, ty, LINE_WIDTH * 2.6)
+      const spark = c.createRadialGradient(tipX, tipY, 0, tipX, tipY, LINE_WIDTH * 2.6)
       spark.addColorStop(0, rgba(WHITE, 0.85 * h))
       spark.addColorStop(0.35, rgba(BRIGHT, 0.4 * h))
       spark.addColorStop(1, rgba(ACCENT, 0))
       c.fillStyle = spark
       c.beginPath()
-      c.arc(tx, ty, LINE_WIDTH * 2.6, 0, Math.PI * 2)
+      c.arc(tipX, tipY, LINE_WIDTH * 2.6, 0, Math.PI * 2)
       c.fill()
       c.restore()
     }
@@ -539,7 +579,7 @@ function Stage({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null>
 
   const axesX = [575, 930, 1285]
   const hub = { x: 930, y: 405 }
-  const marks: [number, number][] = [[36.7, 45.9], [1389.5, 45.9], [36.7, 525.5], [1389.5, 525.5], [36.7, 757], [649.3, 757], [778.1, 757]]
+  const marks: [number, number][] = [[36.7, 45.9], [1389.5, 45.9], [36.7, 525.5], [1389.5, 525.5], [649.3, 757], [778.1, 757]]
 
   return (
     <div ref={frameRef} className="season-frame" aria-hidden="true">
@@ -561,29 +601,29 @@ function Stage({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null>
           <circle cx={hub.x} cy={hub.y} r={39.25} className="map-ring" strokeWidth={1.7} />
           <circle cx={hub.x} cy={hub.y} r={200} className="map-ring-ghost" strokeWidth={1.2} />
           <circle cx={hub.x} cy={hub.y} r={248.7} className="map-ring-ghost" strokeWidth={1.2} />
+          <g transform={`translate(${hub.x} ${hub.y})`} className="map-ring-ghost" strokeWidth={1.2}>
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((d) => (
+              <path key={d} d={d % 90 ? 'M0 -118 10 -52 0 -39 -10 -52Z' : 'M0 -176 14 -56 0 -39 -14 -56Z'} transform={`rotate(${d})`} />
+            ))}
+          </g>
           <circle ref={ping} cx={hub.x} cy={hub.y} r={6} fill="none" stroke="var(--accent)" strokeWidth={1.2} opacity={0} />
           <circle cx={hub.x} cy={hub.y} r={6} fill="var(--map-mark)" />
           {marks.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width={9.4} height={9.4} fill="var(--map-mark)" />
+            <path key={`${x}-${y}`} d="M0 -7 2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z" transform={`translate(${x + 4.7} ${y + 4.7})`} fill="var(--map-mark)" />
           ))}
           <g mask="url(#flag-cut)">
             <path d={TRACK_D} className="map-track" />
             <path ref={lapMask} d={TRACK_D} className="map-lap" strokeDasharray={`${TOTAL} ${TOTAL + 60}`} style={{ strokeDashoffset: TOTAL }} />
           </g>
           <g transform={`translate(${FLAG.x} ${FLAG.y}) rotate(${FLAG.angle})`} fill="var(--map-mark)">
-            {[0, 1].flatMap((col) =>
-              [0, 1, 2, 3].map((row) =>
-                (col + row) % 2 ? null : <rect key={`${col}${row}`} x={-5 + col * 5} y={-10 + row * 5} width={5} height={5} />,
-              ),
-            )}
+            <path d="M0 -11 4 0 0 11 -4 0Z" />
+            <path d="M-11 0 0 -4 11 0 0 4Z" />
           </g>
           <g className="map-markers">
             {CIRCUIT_MARKERS.map((m, i) => {
-              const before = CIRCUIT_PATH[Math.max(0, Math.round(m.d / CIRCUIT_STEP) - 3)]
-              const angle = (Math.atan2(m.y - before[1], m.x - before[0]) * 180) / Math.PI
               return (
                 <g key={i}>
-                  <polygon points="7.7,0 -3.85,6.67 -3.85,-6.67" transform={`translate(${m.x} ${m.y}) rotate(${angle})`} fill="var(--accent)" />
+                  <path d="M0 -9 9 0 0 9 -9 0Z" transform={`translate(${m.x} ${m.y})`} className="map-node" />
                   <text
                     x={m.x + m.dx}
                     y={m.y + m.dy}
@@ -604,21 +644,14 @@ function Stage({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null>
   )
 }
 
-/* ---------- The globe in the plate ---------- */
+/* ---------- The small sigil in the plate ---------- */
 function Globe() {
-  const ref = useRef<SVGEllipseElement>(null)
-  const box = useRef<SVGSVGElement>(null)
-  useVisibleLoop(
-    box,
-    (now) => ref.current?.setAttribute('rx', String(Math.max(0.5, Math.abs(Math.cos(((now % 10000) / 10000) * Math.PI * 2)) * 18))),
-    () => CAP_30,
-    !reducedMotion,
-  )
   return (
-    <svg ref={box} className="plate-globe" viewBox="0 0 37 23" aria-hidden="true">
-      <ellipse cx="18.5" cy="11.5" rx="18" ry="11" />
-      <line x1="0.5" y1="11.5" x2="36.5" y2="11.5" />
-      <ellipse ref={ref} cx="18.5" cy="11.5" rx="18" ry="11" />
+    <svg className="plate-globe" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r="15.5" stroke="var(--gold)" strokeWidth="1" opacity="0.65" />
+      <rect className="plate-globe-outer" x="7.5" y="7.5" width="21" height="21" stroke="var(--accent)" strokeWidth="1.1" />
+      <rect className="plate-globe-inner" x="7.5" y="7.5" width="21" height="21" stroke="var(--gold)" strokeWidth="1" opacity="0.85" />
+      <circle cx="18" cy="18" r="3" fill="var(--accent)" stroke="none" />
     </svg>
   )
 }
@@ -627,39 +660,24 @@ export default function Season() {
   const section = useRef<HTMLElement>(null)
   const rows = [
     { k: String(CERTS.length).padStart(2, '0'), v: 'certificates' },
-    { k: String(PROJECTS.length).padStart(2, '0'), v: 'builds shipped' },
-    { k: '3rd', v: 'at ai+x.' },
+    { k: String(PROJECTS.length).padStart(2, '0'), v: 'builds' },
+    { k: '3rd', v: 'at ai+x' },
   ]
   return (
     <section ref={section} data-season className="season" id="season" aria-labelledby="season-title">
       <Stage sectionRef={section} />
-      <Chequer carry="light" className="chequer-season" />
+      <Shards carry="cloak" />
       <div className="season-column">
         <div className="season-head">
-          <h2 id="season-title" className="season-title">
-            <Split text="the season" delay={0} />
-            <span className="title-last">
-              <Split text="so far" delay={130} />
-              <Rise as="span" className="title-stop" delay={130 + 110} fadeOnly>
-                .
-              </Rise>
-            </span>
-          </h2>
-          <Rise className="season-rule" delay={2 * 130} draw />
-          <Split
-            as="p"
-            className="season-intro"
-            text="Every build is a step forward. Here's how the record is shaping up."
-            stagger={34}
-            config={COPY_FAST}
-            gap="0.22em"
-            delay={2 * 130 + 90}
-          />
+          <Title id="season-title" lines={['the record', 'so far']} />
+          <Rise as="p" className="lede season-intro" delay={340}>
+            One line through every certificate, in the order they were earned.
+          </Rise>
         </div>
 
         <div className="season-foot">
           <Rise className="results" delay={200}>
-            <p className="results-title">{CERTS.length} certificates</p>
+            <p className="eyebrow results-title">issued by</p>
             <ul className="results-logos" aria-label="Issued by">
               {[...new Set(CERTS.map((c) => c.from))].map((key) => (
                 <li key={key} className={`results-logo${ISSUERS[key].wide ? ' results-logo-wide' : ''}`}>
@@ -667,17 +685,13 @@ export default function Season() {
                 </li>
               ))}
             </ul>
-            <a className="results-more" href={url('/certificates')} onClick={(e) => follow('/certificates', e)}>
+            <a className="text-link" href={url('/certificates')} onClick={(e) => follow('/certificates', e)}>
               see them all
               <Arrow />
             </a>
           </Rise>
 
-          <Rise className="plate" delay={260} config={REVEAL}>
-            <svg className="plate-frame" viewBox="0 0 277 78" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0.5 0.5H276.5V69L268 77.5H0.5Z" />
-              <line x1="83" y1="0.5" x2="83" y2="77.5" />
-            </svg>
+          <Rise className="forged plate" delay={260} config={REVEAL}>
             <div className="plate-badge">
               <Globe />
               <span className="plate-mark">

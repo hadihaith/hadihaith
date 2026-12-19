@@ -39,7 +39,7 @@ const routePages = (): Plugin => {
   let outDir = 'dist'
   let base = '/'
   const pageFiles = { '/': 'Home', '/journey': 'Journey', '/certificates': 'Certificates', '/gallery': 'Gallery' }
-  const pagePreloads = new Map<Route, string>()
+  const pagePreloads = new Map<Route, string[]>()
   return {
     name: 'route-pages',
     apply: 'build',
@@ -48,18 +48,72 @@ const routePages = (): Plugin => {
       base = config.base
     },
     generateBundle(_, bundle) {
+      const items = Object.values(bundle)
+      const entryFiles = new Set<string>()
+      for (const item of items) {
+        if (item.type === 'chunk' && item.isEntry) entryFiles.add(item.fileName)
+      }
+      const collectChunkDeps = (startFile: string, modules: Set<string>, css: Set<string>, seen: Set<string>) => {
+        if (seen.has(startFile)) return
+        seen.add(startFile)
+        const item = bundle[startFile]
+        if (!item || item.type !== 'chunk') return
+        if (!entryFiles.has(item.fileName)) modules.add(item.fileName)
+        const meta = (item as { viteMetadata?: { importedCss?: Set<string> } }).viteMetadata
+        if (meta?.importedCss) {
+          for (const cssFile of meta.importedCss) css.add(cssFile)
+        }
+        for (const dep of item.imports) collectChunkDeps(dep, modules, css, seen)
+      }
+      const matchSvgAsset = (target: 'mask' | 'wire') =>
+        items.find((item) => {
+          if (item.type !== 'asset' || !item.fileName.endsWith('.svg')) return false
+          const names = item.names ?? []
+          if (target === 'wire') {
+            return names.includes('doom-mask-wire.svg') || /\/doom-mask-wire-[^/]+\.svg$/.test(`/${item.fileName}`)
+          }
+          return names.includes('doom-mask.svg') || /\/doom-mask-(?!wire-)[^/]+\.svg$/.test(`/${item.fileName}`)
+        })
+      const maskAsset = matchSvgAsset('mask')
+      const wireAsset = matchSvgAsset('wire')
+
       for (const route of ROUTES) {
-        const chunk = Object.values(bundle).find((item) =>
+        const modules = new Set<string>()
+        const css = new Set<string>()
+        const seen = new Set<string>()
+        const pageChunk = items.find((item) =>
           item.type === 'chunk' && item.facadeModuleId?.endsWith(`/src/pages/${pageFiles[route]}.tsx`),
         )
-        if (chunk) pagePreloads.set(route, `<link rel="modulepreload" crossorigin href="${attr(base + chunk.fileName)}">`)
+        if (pageChunk) collectChunkDeps(pageChunk.fileName, modules, css, seen)
+        if (route === '/') {
+          const heroChunk = items.find((item) =>
+            item.type === 'chunk' && item.facadeModuleId?.endsWith('/src/sections/heroScene.ts'),
+          )
+          if (heroChunk) collectChunkDeps(heroChunk.fileName, modules, css, seen)
+        }
+        const tags: string[] = []
+        for (const file of modules) tags.push(`<link rel="modulepreload" crossorigin href="${attr(base + file)}">`)
+        for (const cssFile of css) tags.push(`<link rel="stylesheet" crossorigin href="${attr(base + cssFile)}">`)
+        if (route === '/') {
+          if (maskAsset) {
+            tags.push(`<link rel="preload" as="image" type="image/svg+xml" href="${attr(base + maskAsset.fileName)}" fetchpriority="high">`)
+          }
+          if (wireAsset) {
+            tags.push(`<link rel="preload" as="image" type="image/svg+xml" href="${attr(base + wireAsset.fileName)}" media="(prefers-reduced-motion: no-preference)" fetchpriority="high">`)
+          }
+        }
+        pagePreloads.set(route, tags)
       }
     },
     closeBundle() {
       const index = readFileSync(join(outDir, 'index.html'), 'utf8')
       for (const route of ROUTES) {
-        const preload = pagePreloads.get(route)
-        const html = pageHtml(index, route).replace('</head>', `${preload ? `  ${preload}\n  ` : ''}</head>`)
+        const tags = (pagePreloads.get(route) ?? []).filter((tag) => {
+          const hrefMatch = /href="([^"]+)"/.exec(tag)
+          return !hrefMatch || !index.includes(`href="${hrefMatch[1]}"`)
+        })
+        const injection = tags.length ? `  ${tags.join('\n    ')}\n  ` : ''
+        const html = pageHtml(index, route).replace('</head>', `${injection}</head>`)
         if (route === '/') {
           writeFileSync(join(outDir, 'index.html'), html)
           continue

@@ -1,12 +1,14 @@
 // Pixel art for the LED screens: '.' is an unlit LED; letters map to LED colours.
-// Monochrome on purpose: the site's one accent, a bright mix of it, white and steel.
+// Monochrome-accented on purpose: arcane emerald, sovereign gold, forged steel and Latverian cloak green.
 export const LED: Record<string, string> = {
-  p: '#02d2e3', // accent
-  t: '#8df3fa', // accent, lifted toward white
-  a: '#ffffff',
-  w: '#ffffff',
-  v: '#b6c1c8', // steel
-  r: '#02d2e3',
+  p: '#2ee67d', // arcane emerald
+  t: '#9cf7c2', // bright arcane core
+  a: '#e8efe9', // forged silver-white
+  w: '#eef2ee', // polished steel
+  v: '#75857c', // gunmetal steel
+  g: '#d4af5a', // sovereign gold
+  e: '#18442c', // Latverian cloak emerald
+  r: '#2ee67d',
 }
 
 export type Frames = string[][]

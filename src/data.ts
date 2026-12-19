@@ -10,7 +10,7 @@ export const LINKS = {
 /** '/route' links are pages; plain '#anchor' links are sections of the home page. */
 export const NAV = [
   { label: 'projects', href: '#workshop' },
-  { label: 'season', href: '#season' },
+  { label: 'record', href: '#season' },
   { label: 'journey', href: '/journey' },
   { label: 'certificates', href: '/certificates' },
   { label: 'gallery', href: '/gallery' },
@@ -26,7 +26,7 @@ export type Project = {
   date: string
   report: string
   stack: string[]
-  stats: { label: string; value: string; icon: 'flag' | 'bars' | 'trophy' | 'gauge' }[]
+  stats: { label: string; value: string }[]
   links: { label: string; href: string }[]
   frames: string[][]
   playable?: boolean
@@ -42,10 +42,9 @@ export const PROJECTS: Project[] = [
       'A Unity story game for NASA Space Apps 2026: run climate experiments with an alien crew, then a browser companion that reads four decades of NASA data and says in plain words whether the trend is real.',
     stack: ['Unity', 'C#', 'TypeScript', 'Python'],
     stats: [
-      { label: 'event', value: 'NASA', icon: 'flag' },
-      { label: 'stack', value: '4', icon: 'bars' },
-      { label: 'status', value: 'Live', icon: 'trophy' },
-      { label: 'years of data', value: '40', icon: 'gauge' },
+      { label: 'event', value: 'NASA' },
+      { label: 'status', value: 'Live' },
+      { label: 'years of data', value: '40' },
     ],
     links: [
       { label: 'play it online', href: 'https://nasatrenddetective.vercel.app' },
@@ -62,10 +61,9 @@ export const PROJECTS: Project[] = [
       'An Android app that talks to a Divoom PIX LED backpack over Bluetooth LE: it finds the backpack, reads its services, and is growing pixel art and animation editors to send to it.',
     stack: ['Kotlin', 'Jetpack Compose', 'Material 3', 'Bluetooth LE'],
     stats: [
-      { label: 'platform', value: 'Android', icon: 'flag' },
-      { label: 'stack', value: '4', icon: 'bars' },
-      { label: 'status', value: 'WIP', icon: 'trophy' },
-      { label: 'firmware', value: '2.4', icon: 'gauge' },
+      { label: 'platform', value: 'Android' },
+      { label: 'status', value: 'WIP' },
+      { label: 'firmware', value: '2.4' },
     ],
     links: [{ label: 'view source', href: 'https://github.com/hadihaith/pix-backpack' }],
     frames: [px.backpack, px.swap(px.swap(px.backpack, 'p', 'a'), 't', 'p')],
@@ -79,10 +77,9 @@ export const PROJECTS: Project[] = [
       'The Dean’s List Council’s website, built end to end while I was its Secretary General: QR-code attendance with per-event secret codes, a live events dashboard, bulk uploads, parking management and exchange applications.',
     stack: ['Python', 'Django', 'PostgreSQL', 'JavaScript'],
     stats: [
-      { label: 'framework', value: 'Django', icon: 'flag' },
-      { label: 'stack', value: '4', icon: 'bars' },
-      { label: 'status', value: 'Live', icon: 'trophy' },
-      { label: 'database', value: 'PG', icon: 'gauge' },
+      { label: 'framework', value: 'Django' },
+      { label: 'status', value: 'Live' },
+      { label: 'database', value: 'PG' },
     ],
     links: [
       { label: 'visit the site', href: 'https://www.dlccba.app' },
@@ -98,10 +95,9 @@ export const PROJECTS: Project[] = [
     report: 'A fast static academic website for a Kuwait University professor, built with Astro to present his profile and work.',
     stack: ['Astro', 'TypeScript', 'CSS'],
     stats: [
-      { label: 'framework', value: 'Astro', icon: 'flag' },
-      { label: 'stack', value: '3', icon: 'bars' },
-      { label: 'status', value: 'Live', icon: 'trophy' },
-      { label: 'pages', value: 'Static', icon: 'gauge' },
+      { label: 'framework', value: 'Astro' },
+      { label: 'status', value: 'Live' },
+      { label: 'pages', value: 'Static' },
     ],
     links: [
       { label: 'visit the site', href: 'https://www.salmanaljazzaf.com' },
@@ -117,10 +113,9 @@ export const PROJECTS: Project[] = [
     report: 'A web tool that checks the format, encoded birth date, and checksum of a Kuwait Civil ID number to catch entry errors.',
     stack: ['Astro', 'Django', 'Appwrite'],
     stats: [
-      { label: 'frontend', value: 'Astro', icon: 'flag' },
-      { label: 'backend', value: 'Django', icon: 'bars' },
-      { label: 'digits', value: '12', icon: 'gauge' },
-      { label: 'numeral sets', value: '3', icon: 'trophy' },
+      { label: 'digits', value: '12' },
+      { label: 'status', value: 'Live' },
+      { label: 'numeral sets', value: '3' },
     ],
     links: [
       { label: 'open validator', href: 'https://civilid.hadihaidar.tech' },
@@ -136,10 +131,9 @@ export const PROJECTS: Project[] = [
     report: 'The classic, first written in Python for Codecademy’s CS portfolio. This one runs right here on its card, so take a turn.',
     stack: ['Python', 'TypeScript'],
     stats: [
-      { label: 'course', value: 'CS', icon: 'flag' },
-      { label: 'stack', value: '2', icon: 'bars' },
-      { label: 'status', value: 'Play', icon: 'trophy' },
-      { label: 'squares', value: '9', icon: 'gauge' },
+      { label: 'course', value: 'CS' },
+      { label: 'status', value: 'Play' },
+      { label: 'squares', value: '9' },
     ],
     links: [{ label: 'python source', href: 'https://github.com/hadihaith/TicTacToe' }],
     frames: [px.ttt, px.ttt2],
@@ -157,7 +151,7 @@ export const ISSUERS: Record<Issuer, { name: string; logo: string; wide?: boolea
   bloomberg: { name: 'Bloomberg', logo: 'bloomberg', wide: true },
 }
 
-/** `href` verifies it on the issuer's site; `image` is the copy in src/media/certs; `short` labels it on the season lap. */
+/** `href` verifies it on the issuer's site; `image` is the copy in src/media/certs; `short` labels it on the home page's record. */
 export type Cert = { title: string; short: string; issuer: string; from: Issuer; date: string; href: string; image: string }
 
 // Oldest first: the order they were earned.
@@ -230,20 +224,20 @@ export type GalleryCard = {
 export const GALLERY: GalleryCard[] = [
   {
     id: 'france',
-    title: 'mr. olivier gauvin',
-    who: 'His Excellency the Ambassador of France to Kuwait',
+    title: 'Mr. Olivier Gauvin',
+    who: 'His Excellency the Ambassador of France to the State of Kuwait',
     dates: 'jun 2026 · sep 2026 · nov 2026 · 15–16 dec 2026',
     feature: true,
     photos: [
       { name: 'french-diwan', caption: 'At Diwan Alshamlan, 16 Dec 2026' },
       { name: 'french-dasman', caption: 'At Dasman Diabetes Institute, 15 Dec 2026' },
-      { name: 'french-festival', caption: 'At the francophonie festival, nov 2026' },
-      { name: 'french-sep', caption: 'With the French ambassador, sep 2026' },
-      { name: 'french-embassy', caption: 'At the French embassy, jun 2026' },
-      { name: 'francophonie-podium', caption: 'Closing of the francophonie month, nov 2026' },
-      { name: 'french-embassy-portrait', caption: 'Inside the embassy, jun 2026' },
-      { name: 'francophonie-venue', caption: 'The festival venue, nov 2026' },
-      { name: 'french-embassy-plaque', caption: 'Ambassade de France, jun 2026' },
+      { name: 'french-festival', caption: 'At the Francophonie festival, Nov 2026' },
+      { name: 'french-sep', caption: 'With the French ambassador, Sep 2026' },
+      { name: 'french-embassy', caption: 'At the French embassy, Jun 2026' },
+      { name: 'francophonie-podium', caption: 'Closing of the Francophonie month, Nov 2026' },
+      { name: 'french-embassy-portrait', caption: 'Inside the embassy, Jun 2026' },
+      { name: 'francophonie-venue', caption: 'The festival venue, Nov 2026' },
+      { name: 'french-embassy-plaque', caption: 'Ambassade de France, Jun 2026' },
     ],
   },
   {
@@ -276,47 +270,47 @@ export const GALLERY: GalleryCard[] = [
   },
   {
     id: 'japan',
-    title: 'Mr. kenichiro mukai',
-    who: 'His Excellency the Ambassador of Japan to Kuwait',
-    dates: 'dec 8, 2026',
+    title: 'Mr. Kenichiro Mukai',
+    who: 'His Excellency the Ambassador of Japan to the State of Kuwait',
+    dates: '8 dec 2026',
     photos: [
-      { name: 'mukai-handshake', caption: 'Shaking hands with Ambassador Kenichiro Mukai, dec 8, 2026' },
-      { name: 'mukai-outdoors', caption: 'Outside with Ambassador Kenichiro Mukai, dec 8, 2026' },
+      { name: 'mukai-handshake', caption: 'Shaking hands with Ambassador Kenichiro Mukai, 8 Dec 2026' },
+      { name: 'mukai-outdoors', caption: 'Outside with Ambassador Kenichiro Mukai, 8 Dec 2026' },
     ],
   },
   {
     id: 'swiss',
-    title: 'Mr. tiziano balmelli',
-    who: 'His Excellency the Ambassador of Switzerland to Kuwait',
+    title: 'Mr. Tiziano Balmelli',
+    who: 'His Excellency the Ambassador of Switzerland to the State of Kuwait',
     dates: 'nov 2026',
-    photos: [{ name: 'swiss', caption: 'At the francophonie festival, nov 2026' }],
+    photos: [{ name: 'swiss', caption: 'At the Francophonie festival, Nov 2026' }],
   },
   {
     id: 'chamoun',
-    title: 'Mr. marc chamoun',
+    title: 'Mr. Marc Chamoun',
     who: 'Vice President of Executive Programs, Gartner UAE',
     dates: 'nov 2026',
     photos: [
-      { name: 'chamoun-1', caption: 'On AI agents and where they create real value, nov 2026' },
-      { name: 'chamoun-2', caption: 'Talking through Gartner’s guidelines, nov 2026' },
+      { name: 'chamoun-1', caption: 'On AI agents and where they create real value, Nov 2026' },
+      { name: 'chamoun-2', caption: 'Talking through Gartner’s guidelines, Nov 2026' },
     ],
   },
   {
     id: 'mexico',
     title: 'Mr. Eduardo Peña Haller',
-    who: 'His Excellency the Ambassador of Mexico to Kuwait',
+    who: 'His Excellency the Ambassador of Mexico to the State of Kuwait',
     dates: '30 nov 2026',
     photos: [
       { name: 'mexican-meeting', caption: 'Meeting with Ambassador Eduardo Peña Haller, 30 Nov 2026' },
-      { name: 'mexican', caption: 'At the francophonie festival, nov 2026' },
+      { name: 'mexican', caption: 'At the Francophonie festival, Nov 2026' },
     ],
   },
   {
     id: 'lebanon',
-    title: 'Mr. ghady alkhoury',
-    who: 'His Excellency the Ambassador of Lebanon to Kuwait',
+    title: 'Mr. Ghady Alkhoury',
+    who: 'His Excellency the Ambassador of Lebanon to the State of Kuwait',
     dates: 'nov 2026',
-    photos: [{ name: 'lebanese', caption: 'At the francophonie festival, nov 2026' }],
+    photos: [{ name: 'lebanese', caption: 'At the Francophonie festival, Nov 2026' }],
   },
 ]
 

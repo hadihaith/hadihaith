@@ -1,0 +1,492 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <!-- Velvet Latverian Hood Gradients -->
+    <linearGradient id="hoodBase" x1="16%" y1="6%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#2c6b46"/>
+      <stop offset="28%" stop-color="#1c4e32"/>
+      <stop offset="68%" stop-color="#0f2d1d"/>
+      <stop offset="100%" stop-color="#07160e"/>
+    </linearGradient>
+    <linearGradient id="hoodLeft" x1="0%" y1="10%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#357d53"/>
+      <stop offset="48%" stop-color="#1b4b30"/>
+      <stop offset="100%" stop-color="#0a1f14"/>
+    </linearGradient>
+    <linearGradient id="hoodRight" x1="0%" y1="10%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#1a472e"/>
+      <stop offset="55%" stop-color="#0e2a1b"/>
+      <stop offset="100%" stop-color="#050e09"/>
+    </linearGradient>
+    <linearGradient id="hoodRimL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ba870" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#276e44" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0b1f14" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hoodFoldDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#040b07" stop-opacity="0.88"/>
+      <stop offset="65%" stop-color="#06120b" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#030705" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cloakDrape" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#1e5235"/>
+      <stop offset="42%" stop-color="#113120"/>
+      <stop offset="100%" stop-color="#050e09"/>
+    </linearGradient>
+
+    <!-- Pitch-black Inner Cavity -->
+    <radialGradient id="cavityGrad" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#060a08"/>
+      <stop offset="72%" stop-color="#030504"/>
+      <stop offset="100%" stop-color="#010202"/>
+    </radialGradient>
+
+    <!-- Brushed Forged Iron Mask Gradients (Left Lit / Right Shadowed) -->
+    <linearGradient id="maskLeft" x1="12%" y1="8%" x2="96%" y2="92%">
+      <stop offset="0%" stop-color="#f2f7f3"/>
+      <stop offset="28%" stop-color="#cdd8d1"/>
+      <stop offset="64%" stop-color="#96a79d"/>
+      <stop offset="100%" stop-color="#5d6d64"/>
+    </linearGradient>
+    <linearGradient id="maskRight" x1="0%" y1="8%" x2="95%" y2="95%">
+      <stop offset="0%" stop-color="#a2b2a8"/>
+      <stop offset="36%" stop-color="#66766d"/>
+      <stop offset="75%" stop-color="#3a4740"/>
+      <stop offset="100%" stop-color="#1e2722"/>
+    </linearGradient>
+    <linearGradient id="browLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f4f9f5"/>
+      <stop offset="55%" stop-color="#bac7bf"/>
+      <stop offset="100%" stop-color="#6d7d74"/>
+    </linearGradient>
+    <linearGradient id="browRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a59b"/>
+      <stop offset="60%" stop-color="#526259"/>
+      <stop offset="100%" stop-color="#27322c"/>
+    </linearGradient>
+    <linearGradient id="cheekHollowL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#75857c"/>
+      <stop offset="65%" stop-color="#4e5d55"/>
+      <stop offset="100%" stop-color="#2c3731"/>
+    </linearGradient>
+    <linearGradient id="cheekHollowR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#414f48"/>
+      <stop offset="100%" stop-color="#1a221e"/>
+    </linearGradient>
+    <linearGradient id="mouthGuardL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dde6e0"/>
+      <stop offset="48%" stop-color="#9aa9a0"/>
+      <stop offset="100%" stop-color="#5d6c64"/>
+    </linearGradient>
+    <linearGradient id="mouthGuardR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7a8a81"/>
+      <stop offset="55%" stop-color="#45534b"/>
+      <stop offset="100%" stop-color="#202824"/>
+    </linearGradient>
+    <linearGradient id="noseBridge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f7fbf8"/>
+      <stop offset="48%" stop-color="#d5dfd8"/>
+      <stop offset="52%" stop-color="#7c8d83"/>
+      <stop offset="100%" stop-color="#435249"/>
+    </linearGradient>
+    <linearGradient id="steelSheen" x1="0%" y1="0%" x2="100%" y2="30%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0b120e" stop-opacity="0.34"/>
+    </linearGradient>
+
+    <!-- Blazing Arcane Emerald Eyes -->
+    <linearGradient id="eyeCore" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a8ffcb"/>
+      <stop offset="42%" stop-color="#effff5"/>
+      <stop offset="68%" stop-color="#3cf288"/>
+      <stop offset="100%" stop-color="#0f9c4e"/>
+    </linearGradient>
+    <radialGradient id="eyeSpill" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2ee67d" stop-opacity="0.62"/>
+      <stop offset="45%" stop-color="#2ee67d" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#2ee67d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ventGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2ee67d" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#2ee67d" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Antique Sovereign Gold Clasps & Chain -->
+    <radialGradient id="goldDisc" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#fff0bc"/>
+      <stop offset="28%" stop-color="#e5c36d"/>
+      <stop offset="65%" stop-color="#b48a34"/>
+      <stop offset="100%" stop-color="#5c4213"/>
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae5a5"/>
+      <stop offset="50%" stop-color="#c99f44"/>
+      <stop offset="100%" stop-color="#4e370f"/>
+    </linearGradient>
+    <linearGradient id="goldLink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fae6a8"/>
+      <stop offset="45%" stop-color="#d4af5a"/>
+      <stop offset="100%" stop-color="#614615"/>
+    </linearGradient>
+
+    <!-- 3D Rivet Gradient -->
+    <radialGradient id="rivetMetal" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#f2f7f3"/>
+      <stop offset="45%" stop-color="#9aa8a0"/>
+      <stop offset="85%" stop-color="#3c4942"/>
+      <stop offset="100%" stop-color="#171f1b"/>
+    </radialGradient>
+
+    <!-- Emerald Eye Glow Filters -->
+    <filter id="emeraldBloom" x="-60%" y="-80%" width="220%" height="260%">
+      <feGaussianBlur stdDeviation="12" result="blur1"/>
+      <feGaussianBlur stdDeviation="24" in="SourceGraphic" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <!-- ==================== 1. HOOD & DRAPED CLOAK SHOULDERS ==================== -->
+  <g id="hood-cloak">
+    <!-- Outer silhouette of the peaked hood & billowing cloak shoulders -->
+    <path d="M512 68
+             C562 96 638 144 708 214
+             C778 286 814 388 830 502
+             C844 602 856 694 888 784
+             C902 824 912 858 914 888
+             C852 908 758 920 656 916
+             C604 914 558 908 512 908
+             C466 908 420 914 368 916
+             C266 920 172 908 110 888
+             C112 858 122 824 136 784
+             C168 694 180 602 194 502
+             C210 388 246 286 316 214
+             C386 144 462 96 512 68Z"
+          fill="url(#hoodBase)" stroke="#040806" stroke-width="11" stroke-linejoin="round"/>
+
+    <!-- Left lit cowl drape plane -->
+    <path d="M512 72
+             C462 100 388 148 318 218
+             C248 288 212 390 198 504
+             C184 606 170 698 140 788
+             C128 824 118 856 116 884
+             C182 902 272 912 362 908
+             C372 862 346 792 312 724
+             C268 632 232 528 242 406
+             C254 278 320 184 512 134Z"
+          fill="url(#hoodLeft)"/>
+
+    <!-- Right shadowed cowl drape plane -->
+    <path d="M512 72
+             C562 100 636 148 706 218
+             C776 288 812 390 826 504
+             C840 606 854 698 884 788
+             C896 824 906 856 908 884
+             C842 902 752 912 662 908
+             C652 862 678 792 712 724
+             C756 632 792 528 782 406
+             C770 278 704 184 512 134Z"
+          fill="url(#hoodRight)"/>
+
+    <!-- Draped collar/shoulder mantle shadow -->
+    <path d="M138 794
+             C220 820 356 846 512 848
+             C668 846 804 820 886 794
+             L912 886
+             C826 912 686 922 512 912
+             C338 922 198 912 112 886Z"
+          fill="url(#cloakDrape)" stroke="#040806" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Layered cloth fold troughs (left) -->
+    <path d="M478 96 C380 154 276 244 236 378 C210 468 206 588 182 710 C196 630 228 538 250 442 C276 322 350 198 478 96Z" fill="url(#hoodFoldDark)"/>
+    <path d="M388 168 C294 248 232 356 218 504 C206 616 196 710 176 792 C204 714 232 628 246 520 C264 388 310 264 388 168Z" fill="#07150d" opacity="0.72"/>
+    <path d="M236 472 C222 586 214 696 202 802 C224 720 250 638 272 548Z" fill="#050e09" opacity="0.65"/>
+
+    <!-- Layered cloth fold troughs (right) -->
+    <path d="M546 96 C644 154 748 244 788 378 C814 468 818 588 842 710 C828 630 796 538 774 442 C748 322 674 198 546 96Z" fill="url(#hoodFoldDark)"/>
+    <path d="M636 168 C730 248 792 356 806 504 C818 616 828 710 848 792 C820 714 792 628 778 520 C760 388 714 264 636 168Z" fill="#050d08" opacity="0.82"/>
+    <path d="M788 472 C802 586 810 696 822 802 C800 720 774 638 752 548Z" fill="#040a07" opacity="0.76"/>
+
+    <!-- Center cowl ridge seam & rim highlight -->
+    <path d="M512 72 C492 108 468 128 456 144" stroke="#4ba870" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+    <path d="M512 72 L512 146" stroke="#040806" stroke-width="7" stroke-linecap="round"/>
+    <path d="M512 74 C448 112 362 164 294 246 C236 316 208 416 196 520" stroke="url(#hoodRimL)" stroke-width="7" stroke-linecap="round"/>
+
+    <!-- Crisp comic ink cloth crease lines -->
+    <g stroke="#040806" stroke-width="4.5" stroke-linecap="round" opacity="0.88">
+      <path d="M342 192 C272 262 232 356 220 462"/>
+      <path d="M294 264 C248 336 224 432 212 540"/>
+      <path d="M214 590 C206 664 196 728 176 786"/>
+      <path d="M682 192 C752 262 792 356 804 462"/>
+      <path d="M730 264 C776 336 800 432 812 540"/>
+      <path d="M810 590 C818 664 828 728 848 786"/>
+      <path d="M174 848 C258 874 366 890 486 892"/>
+      <path d="M850 848 C766 874 658 890 538 892"/>
+    </g>
+
+    <!-- Pitch-black inner hood cavity framing the iron mask -->
+    <path d="M512 144
+             C598 152 688 188 738 258
+             C776 312 786 392 778 492
+             C768 614 748 724 702 798
+             C646 842 580 854 512 856
+             C444 854 378 842 322 798
+             C276 724 256 614 246 492
+             C238 392 248 312 286 258
+             C336 188 426 152 512 144Z"
+          fill="url(#cavityGrad)" stroke="#040806" stroke-width="10"/>
+
+    <!-- Inner velvet cowl bevel edge -->
+    <path d="M512 146
+             C426 154 338 190 288 260
+             C252 312 240 392 248 490
+             C256 594 274 696 312 768"
+          stroke="#2c6f48" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
+    <path d="M512 146
+             C598 154 686 190 736 260
+             C772 312 784 392 776 490
+             C768 594 750 696 712 768"
+          stroke="#133824" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
+  </g>
+
+  <!-- ==================== 2. FORGED IRON MASK ==================== -->
+  <g id="doom-mask">
+    <!-- Outer cast shadow inside cavity -->
+    <path d="M512 204
+             L636 226 L706 292 L738 410 L726 522 L696 638 L644 734 L574 786 L512 796
+             L450 786 L380 734 L328 638 L298 522 L286 410 L318 292 L388 226 Z"
+          fill="#020303" opacity="0.9"/>
+
+    <!-- Main Mask Silhouette: Left Lit Plane -->
+    <path d="M512 198
+             L392 220 L322 288 L292 406 L304 522 L334 636 L386 732 L452 780 L512 788 Z"
+          fill="url(#maskLeft)" stroke="#040806" stroke-width="9" stroke-linejoin="round"/>
+
+    <!-- Main Mask Silhouette: Right Shadowed Plane -->
+    <path d="M512 198
+             L632 220 L702 288 L732 406 L720 522 L690 636 L638 732 L572 780 L512 788 Z"
+          fill="url(#maskRight)" stroke="#040806" stroke-width="9" stroke-linejoin="round"/>
+
+    <!-- Subtle metallic top sheen overlay across faceplate -->
+    <path d="M512 200
+             L630 222 L700 288 L730 406 L718 522 L688 634 L636 730 L570 778 L512 786
+             L454 778 L388 730 L336 634 L306 522 L294 406 L324 288 L394 222 Z"
+          fill="url(#steelSheen)"/>
+
+    <!-- Forehead inner plate bevel -->
+    <path d="M512 216 L402 238 L340 302 L320 384 L512 362 L704 384 L684 302 L622 238 Z"
+          fill="none" stroke="#0b120e" stroke-width="4" opacity="0.45"/>
+
+    <!-- Sculpted Cheek Hollows (Left / Right) -->
+    <path d="M312 468 L398 486 L418 566 L354 624 L318 522 Z" fill="url(#cheekHollowL)" opacity="0.92"/>
+    <path d="M712 468 L626 486 L606 566 L670 624 L706 522 Z" fill="url(#cheekHollowR)" opacity="0.95"/>
+
+    <!-- Angular Cheekbone Highlights -->
+    <path d="M308 424 L424 446 L402 486 L312 466 Z" fill="#dbe4de" opacity="0.46"/>
+    <path d="M716 424 L600 446 L622 486 L712 466 Z" fill="#5e6e65" opacity="0.42"/>
+
+    <!-- Lower Jaw Bevel Shadows -->
+    <path d="M336 636 L388 730 L452 778 L442 712 L378 656 Z" fill="#3a4740" opacity="0.72"/>
+    <path d="M688 636 L636 730 L572 778 L582 712 L646 656 Z" fill="#171f1b" opacity="0.88"/>
+
+    <!-- Heavy Furrowed Brow Plates -->
+    <path d="M512 356 L326 322 L308 386 L486 422 L512 414 Z"
+          fill="url(#browLeft)" stroke="#040806" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M512 356 L698 322 L716 386 L538 422 L512 414 Z"
+          fill="url(#browRight)" stroke="#040806" stroke-width="5.5" stroke-linejoin="round"/>
+
+    <!-- Deep Sunken Pitch-Black Eye Cavities -->
+    <path d="M332 396 L484 426 L472 482 L352 464 Z" fill="#040705" stroke="#040806" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M692 396 L540 426 L552 482 L672 464 Z" fill="#040705" stroke="#040806" stroke-width="5" stroke-linejoin="round"/>
+
+    <!-- Emerald Arcane Eye Radiance spilling across brow & cheeks -->
+    <ellipse cx="412" cy="438" rx="92" ry="52" fill="url(#eyeSpill)"/>
+    <ellipse cx="612" cy="438" rx="92" ry="52" fill="url(#eyeSpill)"/>
+
+    <!-- Blazing Slanted Arcane Emerald Eyes -->
+    <g filter="url(#emeraldBloom)">
+      <path d="M348 416 C378 416 430 426 468 442 C446 456 394 452 358 438 Z" fill="url(#eyeCore)"/>
+      <path d="M676 416 C646 416 594 426 556 442 C578 456 630 452 666 438 Z" fill="url(#eyeCore)"/>
+    </g>
+    <!-- Crisp inner white-emerald slit highlights -->
+    <path d="M362 424 L452 440 L432 445 L368 433 Z" fill="#ecfff3"/>
+    <path d="M662 424 L572 440 L592 445 L656 433 Z" fill="#ecfff3"/>
+
+    <!-- Subtle vertical forehead crest seam + sculpted nasal bridge -->
+    <path d="M512 200 L512 362" stroke="#040806" stroke-width="3.5" opacity="0.68"/>
+    <path d="M494 360 L466 530 L512 560 L558 530 L530 360 Z"
+          fill="url(#noseBridge)" stroke="#040806" stroke-width="5.5" stroke-linejoin="round"/>
+    <!-- Under-nose chiseled shadow wedge -->
+    <path d="M466 530 L512 560 L558 530 L542 566 L512 576 L482 566 Z"
+          fill="#1b241f" stroke="#040806" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M512 364 L512 558" stroke="#040806" stroke-width="3" opacity="0.62"/>
+    <!-- Soft inner brow shadow across top of forehead -->
+    <path d="M318 300 C362 248 432 214 512 208 C592 214 662 248 706 300 C662 270 594 252 512 248 C430 252 362 270 318 300Z"
+          fill="#070d0a" opacity="0.34"/>
+
+    <!-- Armored Plate Seams -->
+    <g stroke="#040806" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M312 468 L412 490 L436 558"/>
+      <path d="M712 468 L612 490 L588 558"/>
+      <path d="M352 624 L402 580"/>
+      <path d="M672 624 L622 580"/>
+      <path d="M412 232 L404 334"/>
+      <path d="M612 232 L620 334"/>
+    </g>
+
+    <!-- Heavy Protruding Iron Respirator / Mouth Grille -->
+    <g id="mouth-grille">
+      <!-- Cast drop shadow below mouth plate -->
+      <path d="M392 716 L632 716 L614 756 L410 756 Z" fill="#0d1310" opacity="0.78"/>
+      <!-- Left lit mouth guard -->
+      <path d="M512 568 L398 584 L382 652 L408 726 L512 738 Z"
+            fill="url(#mouthGuardL)" stroke="#040806" stroke-width="6.5" stroke-linejoin="round"/>
+      <!-- Right shadowed mouth guard -->
+      <path d="M512 568 L626 584 L642 652 L616 726 L512 738 Z"
+            fill="url(#mouthGuardR)" stroke="#040806" stroke-width="6.5" stroke-linejoin="round"/>
+      <!-- Beveled top metallic highlight lip -->
+      <path d="M402 586 L512 572 L622 586 L614 600 L512 588 L410 600 Z" fill="#e6eee9" opacity="0.45"/>
+      <!-- Faint emerald glow behind center vents -->
+      <ellipse cx="512" cy="656" rx="76" ry="38" fill="url(#ventGlow)"/>
+      <!-- 8 Vertical Respirator Vent Slits (curved perspective width) -->
+      <g fill="#050806" stroke="#18211c" stroke-width="1.5">
+        <path d="M418 614 L429 612 L434 704 L424 702 Z"/>
+        <path d="M442 608 L455 606 L458 708 L446 706 Z"/>
+        <path d="M467 604 L481 603 L482 710 L469 709 Z"/>
+        <path d="M493 602 L506 602 L506 712 L494 711 Z"/>
+        <path d="M518 602 L531 602 L530 711 L518 712 Z"/>
+        <path d="M543 603 L557 604 L555 709 L542 710 Z"/>
+        <path d="M569 606 L582 608 L578 706 L566 708 Z"/>
+        <path d="M595 612 L606 614 L600 702 L590 704 Z"/>
+      </g>
+      <!-- Tiny emerald core embers inside the 2 center vents -->
+      <rect x="498" y="646" width="4" height="24" rx="2" fill="#2ee67d" opacity="0.52"/>
+      <rect x="522" y="646" width="4" height="24" rx="2" fill="#2ee67d" opacity="0.52"/>
+    </g>
+
+    <!-- Hand-drawn Comic Ink Shadow Hatching & Battle Scars -->
+    <g stroke="#040806" stroke-linecap="round" opacity="0.62">
+      <!-- Right cheek hatching -->
+      <line x1="636" y1="506" x2="692" y2="492" stroke-width="2.6"/>
+      <line x1="630" y1="522" x2="696" y2="506" stroke-width="2.4"/>
+      <line x1="624" y1="538" x2="692" y2="522" stroke-width="2.2"/>
+      <line x1="618" y1="554" x2="684" y2="538" stroke-width="2.0"/>
+      <line x1="614" y1="570" x2="674" y2="554" stroke-width="1.8"/>
+      <!-- Left cheek lighter hatching -->
+      <line x1="336" y1="496" x2="386" y2="508" stroke-width="2.0" opacity="0.55"/>
+      <line x1="338" y1="514" x2="388" y2="526" stroke-width="1.8" opacity="0.5"/>
+      <line x1="342" y1="532" x2="384" y2="542" stroke-width="1.6" opacity="0.45"/>
+      <!-- Right jaw hatching -->
+      <line x1="588" y1="742" x2="642" y2="704" stroke-width="2.4"/>
+      <line x1="566" y1="766" x2="628" y2="722" stroke-width="2.2"/>
+      <line x1="612" y1="690" x2="676" y2="646" stroke-width="2.2"/>
+      <!-- Forehead center shadow hatch -->
+      <line x1="526" y1="242" x2="558" y2="232" stroke-width="2.0" opacity="0.48"/>
+      <line x1="528" y1="262" x2="564" y2="250" stroke-width="1.8" opacity="0.44"/>
+      <!-- Subtle battle scars on left iron cheek & brow -->
+      <path d="M356 296 L382 324" stroke="#4d5c54" stroke-width="2.2"/>
+      <path d="M358 294 L384 322" stroke="#f0f6f2" stroke-width="1.2" opacity="0.65"/>
+      <path d="M406 520 L422 552" stroke="#2f3b35" stroke-width="2"/>
+    </g>
+
+    <!-- 14 Shaded 3D Steel Rivets around the Mask Perimeter -->
+    <g id="rivets">
+      <!-- Crown & Forehead -->
+      <g transform="translate(512 222)"><circle r="11" fill="#090e0b"/><circle r="8.5" fill="url(#rivetMetal)"/><circle cx="-2.5" cy="-2.5" r="2.2" fill="#fff"/></g>
+      <g transform="translate(422 238)"><circle r="10" fill="#090e0b"/><circle r="7.5" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="2" fill="#fff"/></g>
+      <g transform="translate(602 238)"><circle r="10" fill="#090e0b"/><circle r="7.5" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="2" fill="#fff"/></g>
+      <!-- Temples -->
+      <g transform="translate(342 302)"><circle r="10" fill="#090e0b"/><circle r="7.5" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="2" fill="#fff"/></g>
+      <g transform="translate(682 302)"><circle r="10" fill="#090e0b"/><circle r="7.5" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="2" fill="#fff"/></g>
+      <!-- Brow Corners -->
+      <g transform="translate(314 406)"><circle r="9.5" fill="#090e0b"/><circle r="7" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/></g>
+      <g transform="translate(710 406)"><circle r="9.5" fill="#090e0b"/><circle r="7" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/></g>
+      <!-- Mid Cheeks -->
+      <g transform="translate(324 522)"><circle r="9.5" fill="#090e0b"/><circle r="7" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/></g>
+      <g transform="translate(700 522)"><circle r="9.5" fill="#090e0b"/><circle r="7" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/></g>
+      <!-- Lower Jaw -->
+      <g transform="translate(358 634)"><circle r="9.5" fill="#090e0b"/><circle r="7" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/></g>
+      <g transform="translate(666 634)"><circle r="9.5" fill="#090e0b"/><circle r="7" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="1.8" fill="#fff"/></g>
+      <!-- Chin -->
+      <g transform="translate(410 726)"><circle r="9" fill="#090e0b"/><circle r="6.8" fill="url(#rivetMetal)"/><circle cx="-1.8" cy="-1.8" r="1.6" fill="#fff"/></g>
+      <g transform="translate(614 726)"><circle r="9" fill="#090e0b"/><circle r="6.8" fill="url(#rivetMetal)"/><circle cx="-1.8" cy="-1.8" r="1.6" fill="#fff"/></g>
+      <g transform="translate(512 762)"><circle r="10" fill="#090e0b"/><circle r="7.5" fill="url(#rivetMetal)"/><circle cx="-2" cy="-2" r="2" fill="#fff"/></g>
+    </g>
+
+    <!-- Outer Ink Linework Reinforcement -->
+    <path d="M512 198
+             L632 220 L702 288 L732 406 L720 522 L690 636 L638 732 L572 780 L512 788
+             L452 780 L386 732 L334 636 L304 522 L292 406 L322 288 L392 220 Z"
+          fill="none" stroke="#040806" stroke-width="8" stroke-linejoin="round"/>
+    <!-- Left bright rim catchlight -->
+    <path d="M394 224 L326 290 L297 406 L308 518 L338 632 L388 726"
+          stroke="#eef6f1" stroke-width="2.6" stroke-linecap="round" opacity="0.58"/>
+  </g>
+
+  <!-- ==================== 3. ORNATE GOLD COLLAR CHAIN & TWIN MEDALLIONS ==================== -->
+  <g id="gold-clasps">
+    <!-- Cast shadows under chain -->
+    <path d="M294 824 Q512 894 730 824" stroke="#030604" stroke-width="28" stroke-linecap="round" opacity="0.72"/>
+
+    <!-- Interlocking Gold Chain Links (catenary curve) -->
+    <g stroke="#040806" stroke-width="4" stroke-linejoin="round">
+      <rect x="304" y="810" width="44" height="22" rx="11" transform="rotate(19 326 821)" fill="url(#goldLink)"/>
+      <rect x="342" y="822" width="44" height="22" rx="11" transform="rotate(15 364 833)" fill="url(#goldLink)"/>
+      <rect x="382" y="832" width="44" height="22" rx="11" transform="rotate(11 404 843)" fill="url(#goldLink)"/>
+      <rect x="424" y="840" width="44" height="22" rx="11" transform="rotate(7 446 851)" fill="url(#goldLink)"/>
+      <rect x="466" y="844" width="44" height="22" rx="11" transform="rotate(2 488 855)" fill="url(#goldLink)"/>
+      <rect x="514" y="844" width="44" height="22" rx="11" transform="rotate(-2 536 855)" fill="url(#goldLink)"/>
+      <rect x="556" y="840" width="44" height="22" rx="11" transform="rotate(-7 578 851)" fill="url(#goldLink)"/>
+      <rect x="598" y="832" width="44" height="22" rx="11" transform="rotate(-11 620 843)" fill="url(#goldLink)"/>
+      <rect x="638" y="822" width="44" height="22" rx="11" transform="rotate(-15 660 833)" fill="url(#goldLink)"/>
+      <rect x="676" y="810" width="44" height="22" rx="11" transform="rotate(-19 698 821)" fill="url(#goldLink)"/>
+    </g>
+
+    <!-- Left Ornate Medallion Clasp -->
+    <g transform="translate(252 812)">
+      <circle cy="8" r="64" fill="#030604" opacity="0.72"/>
+      <circle r="62" fill="url(#goldRim)" stroke="#040806" stroke-width="7"/>
+      <circle r="48" fill="url(#goldDisc)" stroke="#4c350d" stroke-width="4"/>
+      <circle r="39" fill="none" stroke="#fae5a5" stroke-width="1.8" opacity="0.65"/>
+      <!-- 8-point Latverian Sunburst Filigree -->
+      <g fill="#5e4314" opacity="0.78">
+        <path d="M0 -38 L7 -14 L0 -6 L-7 -14 Z"/>
+        <path d="M0 38 L7 14 L0 6 L-7 14 Z"/>
+        <path d="M-38 0 L-14 7 L-6 0 L-14 -7 Z"/>
+        <path d="M38 0 L14 7 L6 0 L14 -7 Z"/>
+        <path d="M-27 -27 L-6 -10 L-10 -6 Z"/>
+        <path d="M27 -27 L10 -6 L6 -10 Z"/>
+        <path d="M-27 27 L-10 6 L-6 10 Z"/>
+        <path d="M27 27 L6 10 L10 6 Z"/>
+      </g>
+      <circle r="18" fill="url(#goldDisc)" stroke="#4a340e" stroke-width="3.5"/>
+      <circle cx="-6" cy="-6" r="5" fill="#fff7d9" opacity="0.88"/>
+    </g>
+
+    <!-- Right Ornate Medallion Clasp -->
+    <g transform="translate(772 812)">
+      <circle cy="8" r="64" fill="#030604" opacity="0.72"/>
+      <circle r="62" fill="url(#goldRim)" stroke="#040806" stroke-width="7"/>
+      <circle r="48" fill="url(#goldDisc)" stroke="#4c350d" stroke-width="4"/>
+      <circle r="39" fill="none" stroke="#fae5a5" stroke-width="1.8" opacity="0.65"/>
+      <g fill="#5e4314" opacity="0.78">
+        <path d="M0 -38 L7 -14 L0 -6 L-7 -14 Z"/>
+        <path d="M0 38 L7 14 L0 6 L-7 14 Z"/>
+        <path d="M-38 0 L-14 7 L-6 0 L-14 -7 Z"/>
+        <path d="M38 0 L14 7 L6 0 L14 -7 Z"/>
+        <path d="M-27 -27 L-6 -10 L-10 -6 Z"/>
+        <path d="M27 -27 L10 -6 L6 -10 Z"/>
+        <path d="M-27 27 L-10 6 L-6 10 Z"/>
+        <path d="M27 27 L6 10 L10 6 Z"/>
+      </g>
+      <circle r="18" fill="url(#goldDisc)" stroke="#4a340e" stroke-width="3.5"/>
+      <circle cx="-6" cy="-6" r="5" fill="#fff7d9" opacity="0.88"/>
+    </g>
+  </g>
+</svg>

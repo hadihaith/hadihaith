@@ -1,18 +1,18 @@
 <!-- ============================== HEADER ============================== -->
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:090a0b,60:0e3a40,100:02d2e3&height=200&section=header&text=Hey,%20I'm%20Hadi!&fontSize=56&fontColor=ffffff&animation=twinkling&fontAlignY=36&desc=builder%20%E2%80%A2%20breaker%20%E2%80%A2%20fixer%20of%20things&descAlignY=58&descSize=18" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:070908,58:12261c,100:2ee67d&height=200&section=header&text=Hey,%20I'm%20Hadi!&fontSize=56&fontColor=eef2ee&animation=twinkling&fontAlignY=36&desc=builder%20%E2%80%A2%20breaker%20%E2%80%A2%20sovereign%20of%20code&descAlignY=58&descSize=18" width="100%" />
 </div>
 
 <div align="center">
   <a href="https://hadihaidar.tech/">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=02D2E3&center=true&vCenter=true&width=680&lines=Full-stack+dev+at+Kuwait+University+%F0%9F%92%BB;Django+%2B+React+%2B+a+little+bit+of+chaos+%F0%9F%A7%AA;NASA+Space+Apps+builder+%F0%9F%9A%80;3rd+in+the+Gulf+at+AI%2BX+%F0%9F%8F%86;Teaching+an+LED+backpack+to+talk+%F0%9F%8E%92;Fueled+by+coffee+and+compile+errors+%E2%98%95" alt="Typing SVG" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=900&color=2EE67D&center=true&vCenter=true&width=680&lines=Full-stack+dev+at+Kuwait+University+%F0%9F%92%BB;Django+%2B+React+%2B+a+little+bit+of+chaos+%F0%9F%A7%AA;NASA+Space+Apps+builder+%F0%9F%9A%80;3rd+in+the+Gulf+at+AI%2BX+%F0%9F%8F%86;Teaching+an+LED+backpack+to+talk+%F0%9F%8E%92;Fueled+by+coffee+and+compile+errors+%E2%98%95" alt="Typing SVG" />
   </a>
 </div>
 
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=hadihaith&label=Profile%20Views&color=02d2e3&style=for-the-badge" alt="Profile Views" />
-  <img src="https://img.shields.io/github/followers/hadihaith?label=Followers&style=for-the-badge&color=090a0b&labelColor=02d2e3" alt="Followers" />
-  <a href="https://hadihaidar.tech/"><img src="https://img.shields.io/badge/Portfolio-live-02d2e3?style=for-the-badge&logo=githubpages&logoColor=white&labelColor=090a0b" alt="Portfolio" /></a>
+  <img src="https://komarev.com/ghpvc/?username=hadihaith&label=Profile%20Views&color=2ee67d&style=for-the-badge" alt="Profile Views" />
+  <img src="https://img.shields.io/github/followers/hadihaith?label=Followers&style=for-the-badge&color=070908&labelColor=d4af5a" alt="Followers" />
+  <a href="https://hadihaidar.tech/"><img src="https://img.shields.io/badge/Portfolio-live-2ee67d?style=for-the-badge&logo=githubpages&logoColor=070908&labelColor=070908" alt="Portfolio" /></a>
 </p>
 
 <div align="center">
@@ -146,12 +146,12 @@ const hadi = {
 ## <img src="https://user-images.githubusercontent.com/74038190/216124372-27597c2f-74d4-4cef-993c-b27cab2ddc7f.png" width="34" /> &nbsp;Numbers go brrr
 
 <div align="center">
-  <img height="170" src="https://github-readme-stats.vercel.app/api?username=hadihaith&show_icons=true&theme=tokyonight&hide_border=true&title_color=02d2e3&icon_color=02d2e3" />
-  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=hadihaith&layout=compact&langs_count=6&theme=tokyonight&hide_border=true&title_color=02d2e3" />
+  <img height="170" src="https://github-readme-stats.vercel.app/api?username=hadihaith&show_icons=true&bg_color=070908&text_color=eef2ee&hide_border=true&border_color=d4af5a&title_color=d4af5a&icon_color=2ee67d" />
+  <img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=hadihaith&layout=compact&langs_count=6&bg_color=070908&text_color=eef2ee&hide_border=true&title_color=d4af5a&icon_color=2ee67d" />
 </div>
 
 <div align="center">
-  <img src="https://streak-stats.demolab.com?user=hadihaith&theme=tokyonight&hide_border=true&ring=02D2E3&fire=02D2E3&currStreakLabel=02D2E3" alt="GitHub Streak" />
+  <img src="https://streak-stats.demolab.com?user=hadihaith&background=070908&border=d4af5a&stroke=2ee67d&ring=2EE67D&fire=2EE67D&currStreakNum=EEF2EE&sideNums=EEF2EE&currStreakLabel=D4AF5A&sideLabels=D4AF5A&dates=9FB0A6&hide_border=true" alt="GitHub Streak" />
 </div>
 
 <img src="https://user-images.githubusercontent.com/74038190/212284115-f47cd8ff-2ffb-4b04-b5bf-4d1c14c0247f.gif" width="100%" alt="divider" />
@@ -179,5 +179,5 @@ const hadi = {
 
 <!-- ============================== FOOTER ============================== -->
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:02d2e3,40:0e3a40,100:090a0b&height=130&section=footer&text=Thanks%20for%20stopping%20by!%20%F0%9F%9A%80&fontSize=24&fontColor=ffffff&fontAlignY=68" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:2ee67d,42:12261c,100:070908&height=130&section=footer&text=Thanks%20for%20stopping%20by!%20%F0%9F%9A%80&fontSize=24&fontColor=d4af5a&fontAlignY=68" width="100%" />
 </div>

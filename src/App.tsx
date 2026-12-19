@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { follow, useRoute } from './router'
 import { PAGE_META, canonical } from './routes'
 
@@ -12,6 +12,9 @@ const PAGES = { '/': Home, '/journey': Journey, '/certificates': Certificates, '
 export default function App() {
   const route = useRoute()
   const Page = PAGES[route]
+  // Counts page changes, so each one (never the first load) gets a fresh visor opening over it.
+  const turns = useRef({ route, count: 0 })
+  if (turns.current.route !== route) turns.current = { route, count: turns.current.count + 1 }
   const skipTarget = route === '/' ? '#season' : '#page-content'
 
   // The title, description and canonical URL follow the page, matching what the build wrote into its HTML.
@@ -32,6 +35,7 @@ export default function App() {
           <Page />
         </Suspense>
       </main>
+      {turns.current.count > 0 && <span key={`visor-${turns.current.count}`} className="visor" aria-hidden="true" />}
     </>
   )
 }

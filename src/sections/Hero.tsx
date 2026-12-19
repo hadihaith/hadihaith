@@ -3,15 +3,18 @@ import { Rise, Split } from '../engine/Reveal'
 import { FIGURE, REVEAL } from '../engine/spring'
 import { useMedia } from '../engine/hooks'
 import { onScrollFrame, subscribe } from '../engine/ticker'
-import { Brackets, Chamfer } from '../components/Shared'
+import { Cta, Sigil } from '../components/Shared'
 import PixelIcon from '../components/PixelIcon'
 import { CERTS, LINKS, PROJECTS } from '../data'
 import Masthead from '../components/Masthead'
 import { follow, url } from '../router'
 import { backpack, swap } from '../pixels'
+import doomMask from '../media/doom-mask.svg'
 
 const backpackFrames = [backpack, swap(backpack, 'p', 'a')]
 const PLAY_ANCHOR = '#project-ttt'
+/** The scene's eyes, while it is running: the main button wakes them. */
+let wakeEyes: (on: boolean) => void = () => {}
 
 function Scene({ boxRef }: { boxRef: React.RefObject<HTMLDivElement | null> }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -24,9 +27,10 @@ function Scene({ boxRef }: { boxRef: React.RefObject<HTMLDivElement | null> }) {
 
     let cancelled = false
     let dispose = () => {}
-    // Let the copy paint before starting GPU setup.
+    // Start fetching the scene module immediately while deferring GPU setup until after paint.
+    const sceneModule = import('./heroScene')
     const frame = requestAnimationFrame(() => {
-      void import('./heroScene').then(({ HeroScene, PARAMS, SUBJECT_BOTTOM, SUBJECT_TOP }) => {
+      void sceneModule.then(({ HeroScene, PARAMS, SUBJECT_BOTTOM, SUBJECT_TOP }) => {
         if (cancelled) return
         const scene = new HeroScene(el)
         let stopped = false
@@ -37,6 +41,14 @@ function Scene({ boxRef }: { boxRef: React.RefObject<HTMLDivElement | null> }) {
         const onMove = (e: PointerEvent) => {
           scene.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1)
         }
+        // A click on the scene itself (not on a link or a panel's text) sends a ring out from that point.
+        const onClick = (e: MouseEvent) => {
+          if ((e.target as Element).closest('a, button, .forged')) return
+          const box = el.getBoundingClientRect()
+          scene.strike(((e.clientX - box.left) / box.width) * 2 - 1, ((e.clientY - box.top) / box.height) * 2 - 1)
+        }
+        el.closest('.hero')!.addEventListener('click', onClick as EventListener)
+        wakeEyes = (on) => scene.setBoost(on)
         const sync = () => {
           const want = scene.ready && !stopped && !document.hidden && inView && window.scrollY < height
           if (want && !unsub) {
@@ -76,16 +88,16 @@ function Scene({ boxRef }: { boxRef: React.RefObject<HTMLDivElement | null> }) {
           let scale = PARAMS.subjectScale
           if (box?.offsetParent) {
             const span = SUBJECT_TOP - SUBJECT_BOTTOM
-            const byWidth = (0.86 * box.clientWidth * 2) / (1.02 * height)
-            scale = Math.min((box.clientHeight * 1.8) / (height * span), 1.1, byWidth)
+            const byWidth = (0.94 * box.clientWidth * 2) / (1.32 * height)
+            scale = Math.min((box.clientHeight * 1.94) / (height * span), 1.32, byWidth)
             const top = box.offsetTop + box.parentElement!.offsetTop
             const centre = 1 - ((top + box.clientHeight / 2) / height) * 2
             y = centre - ((SUBJECT_TOP + SUBJECT_BOTTOM) / 2) * scale
           } else if (width / height < 1.6) {
-            scale = Math.max(0.85, width / height / 1.778)
+            scale = Math.max(1.0, (width / height / 1.778) * PARAMS.subjectScale)
           }
           scene.setFit({ x: 0, y, scale })
-          if (width <= 1279) scene.setParams({ ...PARAMS, bgRevealOpacity: 0, riseDistance: 12, subjectParallax: 0.008 })
+          if (width <= 1279) scene.setParams({ ...PARAMS, riseDistance: 12, subjectParallax: 0.008 })
           else scene.setParams(PARAMS)
           sync()
         }
@@ -104,6 +116,8 @@ function Scene({ boxRef }: { boxRef: React.RefObject<HTMLDivElement | null> }) {
         dispose = () => {
           stopped = true
           sync()
+          wakeEyes = () => {}
+          el.closest('.hero')?.removeEventListener('click', onClick as EventListener)
           offScroll()
           ro.disconnect()
           io.disconnect()
@@ -127,7 +141,7 @@ function Scene({ boxRef }: { boxRef: React.RefObject<HTMLDivElement | null> }) {
     <div className="hero-scene" aria-hidden="true">
       <canvas ref={canvas} hidden={failed || reducedMotion} />
       {(failed || reducedMotion) && (
-        <div className="hero-fallback"><PixelIcon frames={backpackFrames} size="100%" playing={false} off="rgb(9 10 11 / 0.08)" /></div>
+        <div className="hero-fallback"><Sigil className="hero-sigil" /><img src={doomMask} alt="" width={1024} height={1024} decoding="async" /></div>
       )}
     </div>
   )
@@ -159,10 +173,12 @@ export default function Hero() {
 
         <div className="hero-middle">
           <div className="identity">
-            <Rise className="identity-id" enabled delay={0} fadeOnly>
-              @hadihaith
-            </Rise>
-            <h1 className="hero-name"><span>hadi</span>{' '}<span>haidar</span></h1>
+            <div>
+              <Rise as="p" className="eyebrow identity-id" enabled delay={0} fadeOnly>
+                @hadihaith
+              </Rise>
+              <h1 className="hero-name"><span>hadi</span>{' '}<span>haidar</span></h1>
+            </div>
             <ul className="identity-meta">
               {meta.map((m, i) => (
                 <Rise as="li" key={m.label} enabled delay={90 + i * 45}>
@@ -174,8 +190,7 @@ export default function Hero() {
           </div>
 
           <Rise className="hero-panels" data-hero-panels="" enabled delay={120} y="1.25rem" config={REVEAL}>
-            <div className="bracket-panel">
-              <Brackets />
+            <div className="forged panel">
               <p className="eyebrow">current build</p>
               <div className="next-race">
                 <dl>
@@ -185,11 +200,10 @@ export default function Hero() {
                     <time dateTime="2026-11">in progress</time>
                   </dd>
                 </dl>
-                <PixelIcon frames={backpackFrames} size="4.375rem" off="rgb(9 10 11 / 0.08)" className="next-race-map" />
+                <PixelIcon frames={backpackFrames} size="4.375rem" off="rgb(238 242 238 / 0.08)" className="next-race-map" />
               </div>
             </div>
-            <div className="bracket-panel">
-              <Brackets />
+            <div className="forged panel">
               <p className="eyebrow">career stats</p>
               <dl className="hero-stats" data-hero-stats="">
                 {stats.map((s, i) => (
@@ -224,7 +238,15 @@ export default function Hero() {
               <span className="trailer-time">tic-tac-toe</span>
             </span>
           </a>
-          <Chamfer href={url('#workshop')} label="view projects" w={220} cut={8} variant="solid" className="hero-cta" onClick={(e) => follow('#workshop', e)} />
+          <Cta
+            href={url('#workshop')}
+            label="view projects"
+            primary
+            className="hero-cta"
+            onClick={(e) => follow('#workshop', e)}
+            onPointerEnter={() => wakeEyes(true)}
+            onPointerLeave={() => wakeEyes(false)}
+          />
           <ul className="socials">
             <li>
               <a href={url('/gallery')} onClick={(e) => follow('/gallery', e)}>gallery</a>
@@ -242,14 +264,15 @@ export default function Hero() {
 function StarIcon() {
   return (
     <svg className="meta-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M8 0.5L9.6 6.4L15.5 8L9.6 9.6L8 15.5L6.4 9.6L0.5 8L6.4 6.4Z" fill="currentColor" />
+      <path d="M8 0.5 9.9 6.1 15.5 8 9.9 9.9 8 15.5 6.1 9.9 0.5 8 6.1 6.1Z" fill="currentColor" />
+      <path d="M8 4.4 9.1 6.9 11.6 8 9.1 9.1 8 11.6 6.9 9.1 4.4 8 6.9 6.9Z" fill="var(--surface-black)" />
     </svg>
   )
 }
 function CodeIcon() {
   return (
     <svg className="meta-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M5 4L1 8l4 4M11 4l4 4-4 4M9.5 2.5l-3 11" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M5.2 3.2 1 8l4.2 4.8M10.8 3.2 15 8l-4.2 4.8M9.6 2 6.4 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="miter" />
     </svg>
   )
 }

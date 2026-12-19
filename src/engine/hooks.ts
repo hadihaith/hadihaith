@@ -48,21 +48,24 @@ export function useEnabled(ref: React.RefObject<Element | null>, mode: Mode = 'f
 
 type Pose = 'top_top' | 'center_top' | 'bottom_top' | 'top_bottom' | 'center_bottom' | 'bottom_bottom' | 'top_center' | 'center_center' | 'bottom_center'
 
+const poseOf = (bb: DOMRect, vh: number, pose: Pose) => {
+  switch (pose) {
+    case 'top_top': return bb.top
+    case 'center_top': return bb.top + bb.height / 2
+    case 'bottom_top': return bb.bottom
+    case 'top_bottom': return bb.top - vh
+    case 'center_bottom': return bb.top + bb.height / 2 - vh
+    case 'bottom_bottom': return bb.bottom - vh
+    case 'top_center': return bb.top - vh / 2
+    case 'center_center': return bb.top + bb.height / 2 - vh / 2
+    case 'bottom_center': return bb.bottom - vh / 2
+  }
+}
+
 export const progressOf = (bb: DOMRect, start: Pose, end: Pose) => {
   const vh = window.innerHeight
-  const poses: Record<Pose, number> = {
-    top_top: bb.top,
-    center_top: bb.top + bb.height / 2,
-    bottom_top: bb.bottom,
-    top_bottom: bb.top - vh,
-    center_bottom: bb.top + bb.height / 2 - vh,
-    bottom_bottom: bb.bottom - vh,
-    top_center: bb.top - vh / 2,
-    center_center: bb.top + bb.height / 2 - vh / 2,
-    bottom_center: bb.bottom - vh / 2,
-  }
-  const scrollStart = poses[start]
-  const scrollEnd = poses[end]
+  const scrollStart = poseOf(bb, vh, start)
+  const scrollEnd = poseOf(bb, vh, end)
   const length = Math.abs(scrollStart - scrollEnd) || 1
   return Math.min(Math.max(0, 1 - (scrollStart + length) / length), 1)
 }

@@ -1,14 +1,17 @@
-import { textToColumns } from '../pixelFont'
+import doomMaskUrl from '../media/doom-mask.svg'
+import doomWireUrl from '../media/doom-mask-wire.svg'
 import { CAP_30, CAP_60, isScrolling } from '../engine/ticker'
 
 /**
- * The hero scene: one full-screen fragment shader on WebGL2.
+ * The hero scene: one full-screen fragment shader on WebGL2, driven by the
+ * mask and cloak drawing (`uArt`) and a single-stroke engraving of it
+ * (`uWire`).
  *
- * The subject is an LED backpack (the PIX project) drawn as a hairline
- * technical drawing. The cursor's recent path is a liquid-edged mask that
- * reveals the solid, lit device over it; on load the device arrives solid and
- * burns away crown to foot behind a cyan front. A scan wave runs down its dot
- * matrix every 1.2s, and contour lines roll across the whole block.
+ * At rest the mask is steel, lit by a torch that follows the cursor (or
+ * wanders on its own where there is none), in front of a slowly turning
+ * engraved sigil. The cursor's recent path, and the ring a click sends out,
+ * show the arcane layer underneath: every seam of the armour burning emerald.
+ * The eyes look at the cursor.
  */
 
 export type TierName = 'mobile' | 'tablet' | 'desktop'
@@ -42,12 +45,14 @@ export const getSceneTier = (): SceneTier => {
 }
 
 export const PARAMS = {
-  subjectScale: 1,
-  subjectY: -0.1,
+  subjectScale: 1.24,
+  subjectY: -0.01,
   subjectParallax: 0.02,
-  riseDistance: 200,
+  riseDistance: 110,
   riseDuration: 2,
-  relight: 0.5,
+  relight: 0.62,
+  ambient: 0.3,
+  key: 0.86,
   trailRadius: 0.46,
   trailIdleScale: 0.28,
   trailTaper: 1.9,
@@ -65,66 +70,60 @@ export const PARAMS = {
   paceRelease: 0.205,
   paceThreshold: 0.06,
   paceRamp: 0.15,
-  outlinePeriod: 3.1,
-  outlineStagger: 1.2,
-  outlineOpacity: 0.55,
-  outlineWidth: 0.15,
-  bgLineScale: 3.8,
-  bgLineCount: 2.5,
-  bgLineThickness: 1.4,
-  bgLineOpacity: 0.85,
-  bgWaveAmount: 0.37,
-  bgWaveSpeed: 1.66,
-  bgRevealLightness: 0.81,
-  bgRevealLightnessAlt: 0.69,
-  bgRevealOpacity: 1,
-  introDuration: 4,
-  burnStart: 0.14,
-  burnSoftness: 0.02,
-  burnGlow: 4,
+  introDuration: 3,
+  burnStart: 0.26,
+  burnSoftness: 0.03,
+  burnGlow: 3.4,
 }
 export type SceneParams = typeof PARAMS
 
-/** Where the cursor is assumed to be when there is none. y down. */
-const STATIC_POSE = { x: 0.3, y: 0.1 }
+/** How long a click's ring lives. */
+const PULSE_SECONDS = 1.5
 
-/** The device's extent in its own units (y up): body, handle above. */
-export const SUBJECT_TOP = 0.735
-export const SUBJECT_BOTTOM = -0.55
+/** Where the torch rests when there is no cursor. y down. */
+const STATIC_POSE = { x: -0.12, y: -0.22 }
 
-/** The LED face: 32×30 dots. */
-const LED_COLS = 32
-const LED_ROWS = 30
+/** The hooded mask's extent in its own units (square 1.32 × 1.32 box). */
+export const SUBJECT_TOP = 0.72
+export const SUBJECT_BOTTOM = -0.60
+const SUBJECT_SPAN = SUBJECT_TOP - SUBJECT_BOTTOM
+const ART_SIZE = 1024
+
 const TRAIL_SAMPLES = 32
-const MESSAGE = "HI, I'M HADI ♥ FULL-STACK DEV ♥ KUWAIT ♥ "
 
 const vertex = `#version 300 es
 in vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
 
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0 || 1e-6)))
+  return t * t * (3 - 2 * t)
+}
+
 const fragment = (samples: number) => `#version 300 es
 precision highp float;
 out vec4 outColor;
 #define SAMPLES ${samples}
-uniform vec2 uRes;
-uniform float uAspect;
-uniform float uTime;
-uniform float uWarpTime;
-uniform vec2 uTrail[SAMPLES];
-uniform vec2 uTrailMin;
-uniform vec2 uTrailMax;
-uniform float uPace;
-uniform float uRadius, uIdleScale, uTaper, uTaperIdle, uTaperFast, uLength;
-uniform float uGateStart, uGateWidth, uWarp, uWarpScale, uThreshold, uEdge;
-uniform float uIntro, uBurnStart, uBurnSoft, uBurnGlow;
+uniform vec2 uInvRes;
+uniform float uAspect, uPx;
+uniform float uTime, uWarpTime;
+uniform vec4 uTrailPts[SAMPLES];
+uniform int uTrailSegs;
+uniform float uTrailGate;
+uniform vec2 uTrailMin, uTrailMax;
+uniform float uWarp, uWarpScale, uThreshold, uEdge;
+uniform float uIntro, uBurnFront, uBurnSoft, uBurnGlow;
 uniform vec3 uCenter;
-uniform vec2 uLight;
-uniform float uRelight;
-uniform float uPeriod, uStagger, uWaveOpacity, uWaveWidth;
-uniform float uLineScale, uLineCount, uLineThickness, uLineOpacity, uWaveAmount, uWaveSpeed;
-uniform float uBgReveal, uBgGrey, uBgGreyAlt;
-uniform sampler2D uLed;
-uniform vec3 uBg, uLine, uInk, uAccent, uSteel, uBody, uRaised, uBlack;
+uniform vec2 uShadowOff;
+uniform vec3 uLightDir, uHalfDir;
+uniform vec2 uLight, uGaze;
+uniform float uRelight, uAmbient, uKey;
+uniform float uEye;
+uniform vec3 uPulse;
+uniform sampler2D uArt, uWire;
+uniform vec2 uArtSize;
+uniform float uLodBias;
+uniform vec3 uBg, uAccent, uGold, uDark;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -138,196 +137,216 @@ float vnoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 float fbm(vec2 p) { return vnoise(p) * 0.6 + vnoise(p * 2.1 + 7.0) * 0.3 + vnoise(p * 4.3 + 3.0) * 0.1; }
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
-float segDist(vec2 p, vec2 a, vec2 b) {
+float segDistSq(vec2 p, vec2 a, vec2 b) {
   vec2 pa = p - a, ba = b - a;
   float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
-  return length(pa - ba * h);
+  vec2 d = pa - ba * h;
+  return dot(d, d);
 }
 
-float revealTrail(vec2 ndc) {
-  float gate = smoothstep(uGateStart, uGateStart + uGateWidth, uPace);
-  if (gate <= 0.0) return 0.0;
-  vec2 bounded = vec2(ndc.x * uAspect, ndc.y);
+/* The cursor's recent path as a liquid-edged mask. */
+float revealTrail(vec2 ndc, vec2 bounded) {
+  if (uTrailGate <= 0.0) return 0.0;
   if (any(lessThan(bounded, uTrailMin)) || any(greaterThan(bounded, uTrailMax))) return 0.0;
-  vec2 point = bounded;
   vec2 nuv = ndc * 0.5 + 0.5;
   float nx = fbm(nuv * uWarpScale * 3.0 + vec2(uWarpTime * 0.07, uWarpTime * 0.05) * 6.0);
   float ny = fbm(nuv * uWarpScale * 4.2 - vec2(uWarpTime * 0.06, uWarpTime * 0.09) * 6.0);
-  point += (vec2(nx, ny) - 0.5) * uWarp * 0.22;
-  float radius = uRadius * mix(uIdleScale, 1.0, uPace);
-  float taper = uTaper * mix(uTaperIdle, uTaperFast, uPace);
-  float span = max(uLength * float(SAMPLES - 1), 1.0);
+  vec2 point = bounded + (vec2(nx, ny) - 0.5) * uWarp * 0.22;
   float ceiling = uThreshold + uEdge;
   float trail = 0.0;
   for (int i = 0; i < SAMPLES - 1; i++) {
-    if (float(i) >= span) break;
-    float weight = pow(1.0 - float(i) / span, taper);
-    if (weight <= trail) break;
-    vec2 a = vec2(uTrail[i].x * uAspect, uTrail[i].y);
-    vec2 b = vec2(uTrail[i + 1].x * uAspect, uTrail[i + 1].y);
-    float r = radius * weight;
-    trail = max(trail, weight * smoothstep(r, r * 0.35, segDist(point, a, b)));
-    if (trail >= ceiling) break;
+    if (i >= uTrailSegs) break;
+    vec4 segA = uTrailPts[i];
+    float w = segA.z;
+    if (w <= trail) break;
+    float r = segA.w;
+    float d2 = segDistSq(point, segA.xy, uTrailPts[i + 1].xy);
+    if (d2 < r * r) {
+      trail = max(trail, w * smoothstep(r, r * 0.35, sqrt(d2)));
+      if (trail >= ceiling) break;
+    }
   }
-  return smoothstep(uThreshold - uEdge, uThreshold + uEdge, trail) * gate;
+  return smoothstep(uThreshold - uEdge, uThreshold + uEdge, trail) * uTrailGate;
 }
 
-float backdropField(vec2 p, float t) {
-  float f = sin(p.x * 1.00 + t * 0.60) * 0.50;
-  f += sin(p.y * 0.85 - t * 0.45) * 0.45;
-  f += sin((p.x + p.y) * 0.65 + t * 0.35) * 0.35;
-  f += sin((p.x - p.y) * 0.95 - t * 0.55) * 0.25;
-  return f * 0.5 + 0.5;
-}
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 
-float sdRBox(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + r;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-
-// The device, in its own units (y up).
-float sdBody(vec2 s) { return sdRBox(s, vec2(0.42, 0.55), 0.16); }
-float sdHandle(vec2 s) {
-  float ring = abs(length(s - vec2(0.0, 0.55)) - 0.15) - 0.035;
-  return s.y < 0.55 ? 1.0 : ring;
-}
-const vec2 PANEL_C = vec2(0.0, 0.06);
-const vec2 PANEL_B = vec2(0.31, 0.29);
-float sdPanel(vec2 s) { return sdRBox(s - PANEL_C, PANEL_B, 0.05); }
-float sdPocket(vec2 s) { return sdRBox(s - vec2(0.0, -0.40), vec2(0.30, 0.09), 0.06); }
-float sdStrap(vec2 s) {
-  float l = sdRBox(s - vec2(-0.47, -0.02), vec2(0.035, 0.40), 0.03);
-  float r = sdRBox(s - vec2(0.47, -0.02), vec2(0.035, 0.40), 0.03);
-  return min(l, r);
+/* The cloak clasp's eight-point sunburst, engraved large behind the head. */
+float sigil(vec2 p, float aa) {
+  #define LINE(d) (1.0 - smoothstep(0.0, aa, abs(d)))
+  float r = length(p);
+  if (r > 0.80) return 0.0;
+  float v = LINE(r - 0.775) * 0.9 + LINE(r - 0.695) * 0.5 + LINE(r - 0.60) * 0.35;
+  vec2 q = rot(uTime * 0.018) * p;
+  float seg = (atan(q.y, q.x) / 6.2831853 + 0.5) * 72.0;
+  float nearest = floor(seg + 0.5);
+  float tick = LINE((seg - nearest) / 72.0 * 6.2831853 * r);
+  float major = mod(nearest, 9.0) < 0.5 ? 1.0 : 0.0;
+  v += tick * step(mix(0.725, 0.695, major), r) * step(r, mix(0.75, 0.775, major)) * mix(0.55, 1.0, major);
+  vec2 u = rot(-uTime * 0.026) * p;
+  v += LINE(max(abs(u.x), abs(u.y)) - 0.425) * 0.45;
+  vec2 w = rot(0.7853982) * u;
+  v += LINE(max(abs(w.x), abs(w.y)) - 0.425) * 0.45;
+  float fold = mod(atan(u.y, u.x) + 0.3926991, 0.7853982) - 0.3926991;
+  vec2 b = r * vec2(cos(fold), sin(fold));
+  if (b.x < 0.69) v += (LINE(abs(b.y) - 0.075 * (1.0 - b.x / 0.69)) * 0.8 + LINE(b.y) * 0.3);
+  return v;
 }
 
 void main() {
-  vec2 frag = gl_FragCoord.xy;
-  vec2 ndc = frag / uRes * 2.0 - 1.0;
+  vec2 ndc = gl_FragCoord.xy * uInvRes * 2.0 - 1.0;
   vec2 pt = vec2(ndc.x * uAspect, ndc.y);
+  float t = uTime;
 
-  // Backdrop contours
-  vec2 p = pt * uLineScale;
-  float t = uTime * uWaveSpeed;
-  vec2 q = p;
-  q.x += sin(p.y * 0.8 + t * 0.7) * uWaveAmount;
-  q.y += cos(p.x * 0.7 - t * 0.6) * uWaveAmount;
-  float scaled = backdropField(q, t) * uLineCount;
-  float w = max(fwidth(scaled) * uLineThickness, 1e-5);
-  float line = 1.0 - smoothstep(0.0, w, abs(fract(scaled) - 0.5));
-  vec3 color = mix(uBg, uLine, line * uLineOpacity);
-
-  float trail = revealTrail(ndc);
-
-  // Subject space
+  // Subject space mapped into the 1.32 × 1.32 illustrated square.
   vec2 s = (pt - uCenter.xy) / uCenter.z;
-  float px = 2.0 / uRes.y / uCenter.z;
-  // Most pixels only contain contours. Skip the device shading outside its bounds.
-  if (abs(s.x) > 0.51 + 2.0 * px || s.y > 0.735 + 2.0 * px || s.y < -0.55 - 2.0 * px) {
-    if (uBgReveal > 0.001 && trail > 0.0) {
-      float parity = mod(floor(scaled + 0.5), 2.0);
-      color = mix(color, vec3(mix(uBgGrey, uBgGreyAlt, parity)), trail * uBgReveal);
+  vec2 uv = vec2(s.x / ${SUBJECT_SPAN.toFixed(3)} + 0.5, (s.y - (${SUBJECT_BOTTOM.toFixed(3)})) / ${SUBJECT_SPAN.toFixed(3)});
+  bool inUv = uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0;
+  vec4 tex = vec4(0.0);
+  float inside = 0.0;
+  if (inUv) {
+    tex = texture(uArt, uv);
+    inside = smoothstep(0.02, 0.92, tex.a);
+  }
+
+  // Where the arcane layer shows: the cursor's trail, and the ring a click sends out.
+  float trail = uTrailGate > 0.0 ? revealTrail(ndc, pt) : 0.0;
+  float ring = 0.0;
+  if (uPulse.z >= 0.0) {
+    float life = 1.0 - uPulse.z / ${PULSE_SECONDS.toFixed(2)};
+    float d = length(pt - uPulse.xy) - uPulse.z * 2.1;
+    ring = exp(-d * d * 190.0) * life * life;
+    trail = max(trail, smoothstep(0.1, 0.5, exp(-d * d * 34.0) * life));
+  }
+  float rim = 4.0 * trail * (1.0 - trail);
+
+  // Eyes, from the drawing's own geometry: x mirrored about the nose, the slant taken out.
+  vec2 art = vec2(uv.x, 1.0 - uv.y) * 1024.0;
+  float lead = art.x < 512.0 ? 1.0 : -1.0;
+  vec2 e = vec2(512.0 - abs(art.x - 512.0), art.y) - vec2(410.0, 436.0);
+  e = vec2(e.x * 0.978 + e.y * 0.208, e.y * 0.978 - e.x * 0.208);
+  vec2 eb = e / vec2(92.0, 44.0);
+  float bloom = exp(-dot(eb, eb) * 1.5);
+
+  // ---------- The hall behind: backlight, rays, the engraved sigil ----------
+  vec3 color = vec3(0.0);
+  if (inside < 0.999) {
+    vec2 c = s - vec2(0.0, 0.10);
+    float r2 = dot(c, c);
+    float glow = exp(-r2 * 1.9);
+    color = mix(uDark * 0.85, uBg, 0.22 + 0.95 * glow);
+    float a = atan(c.x, c.y);
+    float rays = 0.5 + 0.5 * sin(a * 9.0 + t * 0.13) * sin(a * 5.0 - t * 0.09) + 0.25 * sin(a * 23.0 + t * 0.07);
+    color += uAccent * glow * (0.045 + 0.075 * max(rays, 0.0));
+    float torch = exp(-dot(pt - uLight, pt - uLight) * 2.6);
+    float aa = 1.5 * uPx / uCenter.z;
+    float lines = sigil(c, aa) * smoothstep(0.0, 0.5, uIntro);
+    color += mix(uGold, uAccent, trail) * lines * (0.13 + 0.34 * torch + 0.65 * trail);
+    color += uAccent * (trail * 0.045 + rim * 0.16);
+
+    // The mask's shadow, thrown away from the torch.
+    vec2 suv = uv - uShadowOff;
+    if (suv.x > 0.0 && suv.x < 1.0 && suv.y > 0.0 && suv.y < 1.0) {
+      vec2 edge = smoothstep(vec2(0.0), vec2(0.1), suv) * smoothstep(vec2(1.0), vec2(0.9), suv);
+      float sh = textureLod(uArt, suv, 4.4 + uLodBias).a * edge.x * edge.y;
+      color *= 1.0 - 0.62 * sh;
     }
-    outColor = vec4(color, 1.0);
-    return;
-  }
-  float body = sdBody(s);
-  float handle = sdHandle(s);
-  float outline = min(body, handle);
-  float strap = sdStrap(s);
-  float shape = min(outline, strap);
-  float inside = 1.0 - smoothstep(-px, px, shape);
-
-  // Grey half of the reveal, banded by the contours' parity, outside the device.
-  if (uBgReveal > 0.001) {
-    float parity = mod(floor(scaled + 0.5), 2.0);
-    vec3 shade = vec3(mix(uBgGrey, uBgGreyAlt, parity));
-    color = mix(color, shade, trail * uBgReveal * (1.0 - inside));
   }
 
-  // Ghost: the device as a hairline drawing, always there.
-  float panel = sdPanel(s);
-  float pocket = sdPocket(s);
-  float hair = 1.0 - smoothstep(0.6 * px, 1.6 * px, abs(outline));
-  hair = max(hair, 1.0 - smoothstep(0.6 * px, 1.6 * px, abs(panel)));
-  hair = max(hair, 1.0 - smoothstep(0.6 * px, 1.6 * px, abs(pocket)));
-  hair = max(hair, 1.0 - smoothstep(0.6 * px, 1.6 * px, abs(strap)));
-  color = mix(color, uBg, inside * 0.9);
-  color = mix(color, uInk, hair * 0.55);
+  // ---------- The mask ----------
+  if (inside > 0.001) {
+    vec2 ts = 1.6 / uArtSize;
+    vec4 tL = texture(uArt, uv - vec2(ts.x, 0.0));
+    vec4 tR = texture(uArt, uv + vec2(ts.x, 0.0));
+    vec4 tD = texture(uArt, uv - vec2(0.0, ts.y));
+    vec4 tU = texture(uArt, uv + vec2(0.0, ts.y));
+    vec2 g = vec2(luma(tR.rgb) * tR.a - luma(tL.rgb) * tL.a, luma(tU.rgb) * tU.a - luma(tD.rgb) * tD.a) * 4.0;
+    vec3 n = normalize(vec3(-g * 2.6, 1.0));
 
-  // The LED face grid
-  vec2 pmin = PANEL_C - PANEL_B + vec2(0.02);
-  vec2 pmax = PANEL_C + PANEL_B - vec2(0.02);
-  vec2 luv = (s - pmin) / (pmax - pmin);
-  float inPanel = step(0.0, luv.x) * step(luv.x, 1.0) * step(0.0, luv.y) * step(luv.y, 1.0);
-  vec2 cellUv = vec2(luv.x, 1.0 - luv.y) * vec2(${LED_COLS}.0, ${LED_ROWS}.0);
-  vec2 cellId = floor(cellUv);
-  float pitch = (pmax.x - pmin.x) / ${LED_COLS}.0;
-  float dotD = length(fract(cellUv) - 0.5) * pitch;
-  float dotMask = (1.0 - smoothstep(pitch * 0.30 - px, pitch * 0.30 + px, dotD)) * inPanel;
-  vec4 led = texture(uLed, (cellId + 0.5) / vec2(${LED_COLS}.0, ${LED_ROWS}.0));
+    float eye = smoothstep(1.3, 1.0, length(e / vec2(68.0, 20.0))) * smoothstep(0.66, 0.92, tex.g);
+    float gold = smoothstep(0.10, 0.26, tex.r - tex.b);
 
-  // Scan wave down the ghost's dots.
-  if (dotMask > 0.0) {
-  float h01 = (s.y - ${SUBJECT_BOTTOM.toFixed(3)}) / ${(SUBJECT_TOP - SUBJECT_BOTTOM).toFixed(3)};
-  float start = 1.0 + uWaveWidth * 3.0;
-  float travel = 1.0 + uWaveWidth * 6.0;
-  float wave = 0.0;
-  for (int i = 0; i < 8; i++) {
-    float age = mod(uTime, uStagger) + float(i) * uStagger;
-    if (age > uPeriod) break;
-    float centre = start - (age / uPeriod) * travel;
-    float d = (h01 - centre) / uWaveWidth;
-    wave = max(wave, exp(-d * d));
+    // Forged steel under a moving torch, with a brushed grain and an emerald backlight on the cowl's edge.
+    vec2 ld = pt - uLight;
+    float key = exp(-dot(ld, ld) * 1.9);
+    float diff = max(dot(n, uLightDir), 0.0) - 0.65;
+    float spec = pow(max(dot(n, uHalfDir), 0.0), 22.0);
+    float grain = vnoise(vec2(art.x * 0.9 + art.y * 0.25, art.y * 0.035)) - 0.5;
+    float steel = smoothstep(0.22, 0.5, luma(tex.rgb)) * (1.0 - gold);
+    vec3 solid = tex.rgb * (uAmbient + uKey * key) * (1.0 + diff * uRelight);
+    solid *= 1.0 + grain * 0.16 * steel;
+    solid += vec3(0.86, 0.96, 0.90) * spec * key * (0.10 + 0.22 * gold + 0.14 * steel) * uRelight;
+    float back = 1.0 - textureLod(uArt, uv, 4.6 + uLodBias).a;
+    solid += uAccent * smoothstep(0.12, 0.62, back) * 0.34;
+
+    // The arcane state: near-black iron, every seam burning.
+    vec4 wire = texture(uWire, uv);
+    float halo = textureLod(uWire, uv, 2.6 + uLodBias).a;
+    float flow = 0.62 + 0.38 * sin(art.y * 0.045 + fbm(art * 0.008) * 9.0 - t * 2.4);
+    float wireGold = smoothstep(0.08, 0.22, wire.r - wire.b) * wire.a;
+    vec3 arcane = tex.rgb * 0.07 + uDark * 0.5;
+    arcane += mix(mix(uAccent, vec3(0.86, 1.0, 0.92), 0.35 * flow), uGold, wireGold) * wire.a * (0.55 + 0.6 * flow);
+    arcane += uAccent * halo * 0.5 * flow;
+
+    float forged = 1.0;
+    float burn = 0.0;
+    if (uIntro < 1.0) {
+      float height = 1.0 - (ndc.y * 0.5 + 0.5);
+      float raw = smoothstep(uBurnFront - uBurnSoft, uBurnFront + uBurnSoft, mix(height, fbm(ndc * 3.5 + 11.0), 0.4));
+      forged = 1.0 - raw;
+      burn = 4.0 * raw * (1.0 - raw);
+      arcane *= smoothstep(0.0, 0.3, uIntro);
+    }
+    vec3 face = mix(arcane, solid, forged * (1.0 - trail));
+    face += uAccent * (burn * uBurnGlow * 0.34 + rim * 0.5);
+
+    // Eyes: the light spills on the steel, and the hot core looks at the cursor.
+    float look = (lead * e.x - uGaze.x * 36.0) / 27.0;
+    float core = exp(-look * look);
+    face += uAccent * bloom * (0.10 + 0.22 * uEye);
+    face = mix(face, mix(uAccent, vec3(0.95, 1.0, 0.97), 0.18 + 0.82 * core) * (0.72 + 0.28 * uEye), eye);
+    color = mix(color, face, inside);
   }
-  vec3 ghostDot = mix(uSteel, uAccent, wave * uWaveOpacity);
-  color = mix(color, ghostDot, dotMask * (0.45 + wave * 0.4));
+  color += uAccent * ring * 0.55;
+
+  // A flare across the eyes when something wakes them.
+  if (uEye > 1.02) {
+    float streak = exp(-abs(art.y - 437.0) * 0.11) * exp(-abs(abs(art.x - 512.0) - 102.0) * 0.0075);
+    color += uAccent * streak * (uEye - 1.0) * 0.55;
   }
 
-  float intact = 0.0;
-  if (inside > 0.0 && uIntro < 1.0) {
-    float burnFront = smoothstep(uBurnStart, 1.0, uIntro);
-    float burnNoise = fbm(ndc * 3.5 + 11.0);
-    float burnHeight = 1.0 - (ndc.y * 0.5 + 0.5);
-    intact = smoothstep(burnFront - uBurnSoft, burnFront + uBurnSoft, mix(burnHeight, burnNoise, 0.45));
+  // ---------- In front: mist over the cloak's hem, and embers ----------
+  float low = ndc.y;
+  if (low < 0.1) {
+    float f = fbm(vec2(pt.x * 1.25 + t * 0.045, pt.y * 1.9 - t * 0.06));
+    float m = smoothstep(-0.30, -0.86, low + (f - 0.5) * 0.7);
+    color = mix(color, uDark * 0.8 + uBg * f * 0.9 + uAccent * f * f * 0.06, m * 0.97);
   }
-  float solidAlpha = inside * max(trail, intact);
-  if (solidAlpha <= 0.0) {
-    outColor = vec4(color, 1.0);
-    return;
+  for (int i = 0; i < 2; i++) {
+    float k = float(i);
+    vec2 cells = vec2(4.6, 2.9) * (1.0 + k * 0.7);
+    vec2 g = pt * cells;
+    g.y -= t * (0.20 + 0.13 * k);
+    g.x += sin(g.y * 0.8 + k * 3.0) * 0.28;
+    vec2 id = floor(g);
+    float h = hash(id + k * 19.0);
+    if (h > 0.74) {
+      vec2 o = vec2(hash(id + 3.1), hash(id + 7.7)) * 0.6 + 0.2;
+      vec2 d = (fract(g) - o) / cells;
+      float size = 0.0016 + 0.0018 * hash(id + 5.3);
+      float d2 = dot(d, d);
+      float spark = exp(-d2 / (size * size)) + exp(-d2 / (size * size * 22.0)) * 0.22;
+      float life = (0.55 + 0.45 * sin(t * 2.6 + h * 60.0)) * smoothstep(0.95, -0.5, low);
+      color += mix(uAccent, uGold, step(0.93, h)) * spark * life * 0.9;
+    }
   }
 
-  // Solid: the lit device.
-  vec2 e = vec2(0.002, 0.0);
-  vec2 grad = vec2(sdBody(s + e.xy) - sdBody(s - e.xy), sdBody(s + e.yx) - sdBody(s - e.yx)) / (2.0 * e.x);
-  float bevel = smoothstep(-0.09, 0.0, body);
-  vec3 n = normalize(vec3(-grad * bevel * 1.6, 1.0));
-  vec3 l = normalize(vec3(uLight * 1.6, 1.0));
-  float lambert = max(dot(n, l), 0.0) - 0.72;
-  vec3 solid = uBody * (1.0 + lambert * uRelight * 2.0);
-  solid += vec3(0.05) * (1.0 - smoothstep(0.0, 0.5, length(s - vec2(uLight.x * 0.4, 0.45))));
-  float handleIn = 1.0 - smoothstep(-px, px, handle);
-  solid = mix(solid, uRaised, handleIn);
-  float strapIn = 1.0 - smoothstep(-px, px, strap);
-  solid = mix(solid, uRaised, strapIn);
-  float pocketIn = 1.0 - smoothstep(-px, px, pocket);
-  solid = mix(solid, uRaised, pocketIn);
-  float zip = (1.0 - smoothstep(0.5 * px, 1.5 * px, abs(s.y + 0.335))) * pocketIn * step(abs(s.x), 0.26);
-  solid = mix(solid, uAccent, zip);
-  float panelIn = 1.0 - smoothstep(-px, px, panel);
-  solid = mix(solid, uBlack, panelIn);
-  vec3 ledOff = uRaised * 0.9;
-  vec3 ledOn = led.rgb;
-  float glow = led.a * (1.0 - smoothstep(pitch * 0.2, pitch * 0.9, dotD)) * inPanel * 0.35;
-  solid = mix(solid, mix(ledOff, ledOn, led.a), dotMask);
-  solid += uAccent * glow;
-  float rim = 1.0 - smoothstep(0.6 * px, 1.6 * px, abs(outline));
-  solid = mix(solid, uAccent, rim * 0.35);
-  color = mix(color, solid, solidAlpha);
-  float burnEdge = 4.0 * intact * (1.0 - intact);
-  color += uAccent * burnEdge * uBurnGlow * 0.25 * inside;
-
+  vec2 v = ndc * vec2(0.72, 0.62);
+  color *= 1.0 - 0.5 * smoothstep(0.25, 1.0, dot(v, v));
+  // Dither: these greens band badly without it.
+  color += (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 170.0;
   outColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`
 
@@ -335,10 +354,21 @@ export class HeroScene {
   private gl: WebGL2RenderingContext
   private program: WebGLProgram
   private uniforms = new Map<string, WebGLUniformLocation | null>()
-  private ledPixels = new Uint8Array(LED_COLS * LED_ROWS * 4)
-  private ledTexture: WebGLTexture
+  private artTexture: WebGLTexture | null = null
+  private wireTexture: WebGLTexture | null = null
+  private artImg: HTMLImageElement | null = null
+  private wireImg: HTMLImageElement | null = null
+  private artReady = false
+  private wireReady = false
   private readonly samples = TRAIL_SAMPLES
+  private readonly artSize: number
   private trail: Float32Array
+  private trailPts: Float32Array
+  private boost = 0
+  private boostTarget = 0
+  private pulse = { x: 0, y: 0, at: -1 }
+  private clock = 0
+  private trailCollapsed = true
   private params: SceneParams = { ...PARAMS }
   private pointer = { ...STATIC_POSE }
   private smoothed = { ...STATIC_POSE }
@@ -354,10 +384,6 @@ export class HeroScene {
   private height = 1
   private settled = false
   private disposed = false
-  private ledStep = -1
-  private blinkUntil = 0
-  private nextBlink = 2.5
-  private columns = textToColumns(MESSAGE)
   tier: SceneTier
   ready = false
   onReady: (() => void) | null = null
@@ -375,7 +401,9 @@ export class HeroScene {
 
   constructor(private canvas: HTMLCanvasElement) {
     this.tier = getSceneTier()
+    this.artSize = this.tier.name === 'mobile' ? 512 : ART_SIZE
     this.trail = new Float32Array(this.samples * 2)
+    this.trailPts = new Float32Array(this.samples * 4)
     for (let i = 0; i < this.samples; i++) {
       this.trail[i * 2] = STATIC_POSE.x
       this.trail[i * 2 + 1] = -STATIC_POSE.y
@@ -383,7 +411,6 @@ export class HeroScene {
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: false, depth: false })
     if (!gl) throw new Error('WebGL2 unavailable')
     this.gl = gl
-    // One style read for every colour: the raw tier of the tokens is plain hex.
     const root = getComputedStyle(document.documentElement)
     const hex = (name: string): [number, number, number] => {
       const v = root.getPropertyValue(name).trim().replace('#', '')
@@ -391,40 +418,88 @@ export class HeroScene {
       return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
     }
     this.colours = {
-      uBg: hex('--raw-color-ice-50'),
-      uLine: hex('--raw-color-ice-200'),
-      uInk: hex('--raw-color-ink-950'),
-      uAccent: hex('--raw-color-cyan-400'),
-      uSteel: hex('--raw-color-steel-400'),
-      uBody: hex('--raw-color-ink-800'),
-      uRaised: hex('--raw-color-ink-700'),
-      uBlack: hex('--raw-color-ink-950'),
+      uBg: hex('--raw-doom-cloak'),
+      uAccent: hex('--raw-doom-emerald'),
+      uGold: hex('--raw-doom-gold'),
+      uDark: hex('--raw-doom-obsidian'),
     }
     this.program = this.startProgram()
-    const tex = gl.createTexture()!
-    this.ledTexture = tex
-    gl.bindTexture(gl.TEXTURE_2D, tex)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, LED_COLS, LED_ROWS)
     if (!this.tier.pointerEnabled) this.parkPointer()
-    this.drawLed(0)
-    // The compile runs in the background; once linked, one throwaway frame and we are ready.
-    this.whenLinked(() => {
-      this.render(0)
-      this.ready = true
-      this.onReady?.()
-    })
+    this.loadArtwork()
+    this.whenLinked(() => this.tryReady())
   }
 
-  /**
-   * Starts the compile and returns at once. Status is only queried once the
-   * driver reports completion (KHR_parallel_shader_compile), so the compile
-   * runs off the main thread while the veil keeps animating. Without the
-   * extension the status query simply blocks, as it always did.
-   */
+  private uploadSvgTexture(src: string, unit: number, onLoaded: (tex: WebGLTexture) => void, label: string): HTMLImageElement {
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      if (this.disposed) return
+      const size = this.artSize
+      const offscreen = document.createElement('canvas')
+      offscreen.width = size
+      offscreen.height = size
+      const ctx = offscreen.getContext('2d')
+      if (!ctx) {
+        this.onError?.(new Error('2D context unavailable for SVG rasterization'))
+        return
+      }
+      ctx.clearRect(0, 0, size, size)
+      ctx.drawImage(img, 0, 0, size, size)
+
+      const gl = this.gl
+      const tex = gl.createTexture()
+      if (!tex) {
+        offscreen.width = 0
+        offscreen.height = 0
+        this.onError?.(new Error(`WebGL texture allocation failed (${label})`))
+        return
+      }
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, offscreen)
+      gl.generateMipmap(gl.TEXTURE_2D)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+      // Release temporary rasterization backing store immediately after GPU upload.
+      offscreen.width = 0
+      offscreen.height = 0
+      onLoaded(tex)
+    }
+    img.onerror = () => {
+      if (!this.disposed) this.onError?.(new Error(`Failed to load ${label}`))
+    }
+    img.src = src
+    return img
+  }
+
+  private loadArtwork() {
+    this.artImg = this.uploadSvgTexture(doomMaskUrl, 0, (tex) => {
+      this.artTexture = tex
+      this.artImg = null
+      this.artReady = true
+      this.staticDirty = true
+      this.tryReady()
+    }, 'doom-mask.svg')
+    this.wireImg = this.uploadSvgTexture(doomWireUrl, 1, (tex) => {
+      this.wireTexture = tex
+      this.wireImg = null
+      this.wireReady = true
+      this.staticDirty = true
+      this.tryReady()
+    }, 'doom-mask-wire.svg')
+  }
+
+  private tryReady() {
+    if (this.disposed || this.ready || !this.linked || !this.artReady || !this.wireReady) return
+    this.render(0)
+    this.ready = true
+    this.onReady?.()
+  }
+
   private startProgram() {
     const gl = this.gl
     const compile = (type: number, src: string) => {
@@ -460,9 +535,6 @@ export class HeroScene {
       this.finishProgram()
       done()
     }
-    // Never poll synchronously: without the extension (iOS Safari, many phones)
-    // the first poll completes at once, inside the constructor, before the
-    // caller has attached onReady, and the veil would wait forever.
     queueMicrotask(poll)
   }
 
@@ -477,58 +549,18 @@ export class HeroScene {
     const loc = gl.getAttribLocation(program, 'aPos')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+    // Detach and delete shader objects once linked to free driver memory.
+    for (const s of this.shaders) {
+      gl.detachShader(program, s)
+      gl.deleteShader(s)
+    }
+    this.shaders = []
     this.linked = true
   }
 
   private u(name: string) {
     if (!this.uniforms.has(name)) this.uniforms.set(name, this.gl.getUniformLocation(this.program, name))
     return this.uniforms.get(name)!
-  }
-
-  /** The LED face: two eyes that blink, and a message scrolling under them. */
-  private drawLed(t: number) {
-    const step = Math.floor(t / 0.07)
-    const blinking = t < this.blinkUntil
-    if (t > this.nextBlink) {
-      this.blinkUntil = t + 0.14
-      this.nextBlink = t + 2.5 + Math.random() * 3
-    }
-    const key = step * 2 + (blinking ? 1 : 0)
-    if (key === this.ledStep) return
-    this.ledStep = key
-    // Written straight into a byte array and uploaded as-is: no 2D canvas, so
-    // no GPU readback on every step of the message.
-    const px = this.ledPixels
-    px.fill(0)
-    const [ar, ag, ab] = this.colours.uAccent.map((v) => Math.round(v * 255))
-    const set = (x: number, y: number, white: boolean) => {
-      const o = (y * LED_COLS + x) * 4
-      px[o] = white ? 255 : ar
-      px[o + 1] = white ? 255 : ag
-      px[o + 2] = white ? 255 : ab
-      px[o + 3] = 255
-    }
-    const rect = (x: number, y: number, w: number, h: number) => {
-      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) set(xx, yy, false)
-    }
-    for (const x0 of [7, 20]) {
-      if (blinking) rect(x0, 9, 5, 1)
-      else {
-        rect(x0 + 1, 6, 3, 1)
-        rect(x0, 7, 5, 4)
-        rect(x0 + 1, 11, 3, 1)
-      }
-    }
-    const cols = this.columns
-    const offset = this.tier.freeze ? 0 : step % (cols.length + LED_COLS)
-    for (let x = 0; x < LED_COLS; x++) {
-      const c = cols[(x + offset) % cols.length]
-      if (!c) continue
-      for (let r = 0; r < 7; r++) if (c.bits[r]) set(x, 18 + r, c.char % 2 === 1)
-    }
-    const gl = this.gl
-    gl.bindTexture(gl.TEXTURE_2D, this.ledTexture)
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, LED_COLS, LED_ROWS, gl.RGBA, gl.UNSIGNED_BYTE, px)
   }
 
   retune() {
@@ -563,13 +595,23 @@ export class HeroScene {
     }
   }
 
+  /** Wakes the eyes while the cursor rests on something worth pressing. */
+  setBoost(on: boolean) {
+    this.boostTarget = on ? 1 : 0
+  }
+
+  /** Sends a ring of the arcane layer out from a point (NDC, y down). */
+  strike(x: number, y: number) {
+    this.pulse = { x, y, at: this.clock }
+  }
+
   setParams(partial: Partial<SceneParams>) {
     Object.assign(this.params, partial)
     this.staticDirty = true
     this.settled = false
   }
 
-  /** Place the device: centre in NDC and a scale (1 = the xl frame). */
+  /** Place the mask: centre in NDC and a scale (1 = the xl frame). */
   setFit(fit: { x: number; y: number; scale: number }) {
     this.fit = fit
     this.settled = false
@@ -590,11 +632,20 @@ export class HeroScene {
   }
 
   update(time: number) {
-    if (this.disposed || this.settled || !this.linked) return
+    if (this.disposed || this.settled || !this.linked || !this.artReady || !this.wireReady) return
     if (this.startTime === null) this.startTime = time
     const t = (time - this.startTime) / 1000
     const p = this.params
     if (this.tier.freeze && this.intro >= 1) this.settled = true
+    this.clock = t
+    // No cursor: the torch wanders across the mask by itself.
+    if (!this.pointerSeen && !this.tier.freeze) {
+      this.pointer.x = STATIC_POSE.x + 0.3 * Math.sin(t * 0.42)
+      this.pointer.y = STATIC_POSE.y + 0.22 * Math.sin(t * 0.31)
+    }
+    const struck = this.pulse.at >= 0 && t - this.pulse.at < 0.5
+    const wake = struck ? 1.4 : this.boostTarget
+    this.boost += (wake - this.boost) * (wake > this.boost ? 0.16 : 0.05)
 
     this.smoothed.x += (this.pointer.x - this.smoothed.x) * p.pointerLerp
     this.smoothed.y += (this.pointer.y - this.smoothed.y) * p.pointerLerp
@@ -604,18 +655,23 @@ export class HeroScene {
       this.intro = this.tier.freeze ? 1 : Math.min(1, (t - this.readyAt) / p.introDuration)
     }
 
-    const step = Math.hypot(this.smoothed.x - this.lastSmoothed.x, this.smoothed.y - this.lastSmoothed.y)
+    // Only a real cursor leaves a trail; the wandering torch must not keep the scene at full rate.
+    const step = this.pointerSeen ? Math.hypot(this.smoothed.x - this.lastSmoothed.x, this.smoothed.y - this.lastSmoothed.y) : 0
     const revealOn = this.tier.reveal && this.tier.pointerEnabled
     const target = revealOn ? Math.min(1, step / p.pacePeak) : 0
     this.pace += (target - this.pace) * (target > this.pace ? p.paceAttack : p.paceRelease)
     this.lastSmoothed.x = this.smoothed.x
     this.lastSmoothed.y = this.smoothed.y
 
-    this.trail.copyWithin(2, 0, (this.samples - 1) * 2)
-    this.trail[0] = this.smoothed.x
-    this.trail[1] = -this.smoothed.y
+    if (this.pace > 0.001 || this.pointerMoving || step >= 1e-5 || !this.trailCollapsed) {
+      this.trail.copyWithin(2, 0, (this.samples - 1) * 2)
+      this.trail[0] = this.smoothed.x
+      this.trail[1] = -this.smoothed.y
+      this.trailCollapsed = this.pace <= 0.001 && !this.pointerMoving && step < 1e-5 &&
+        Math.abs(this.trail[0] - this.trail[(this.samples - 1) * 2]) < 1e-4 &&
+        Math.abs(this.trail[1] - this.trail[(this.samples - 1) * 2 + 1]) < 1e-4
+    }
 
-    if (this.intro < 1 || this.pace > p.paceThreshold) this.drawLed(t)
     this.render(t)
   }
 
@@ -630,42 +686,26 @@ export class HeroScene {
     return (remaining * this.params.riseDistance * 2) / this.height
   }
 
-  /** Uniforms that only change with params, size or tier: sent when dirty, not every frame. */
   private writeStatic() {
     const gl = this.gl
     const p = this.params
-    gl.uniform2f(this.u('uRes'), this.canvas.width, this.canvas.height)
+    gl.uniform2f(this.u('uInvRes'), 1 / this.canvas.width, 1 / this.canvas.height)
     gl.uniform1f(this.u('uAspect'), this.width / this.height)
-    gl.uniform1f(this.u('uRadius'), p.trailRadius)
-    gl.uniform1f(this.u('uIdleScale'), p.trailIdleScale)
-    gl.uniform1f(this.u('uTaper'), p.trailTaper)
-    gl.uniform1f(this.u('uTaperIdle'), p.trailTaperIdle)
-    gl.uniform1f(this.u('uTaperFast'), p.trailTaperFast)
-    gl.uniform1f(this.u('uLength'), p.trailLength)
-    gl.uniform1f(this.u('uGateStart'), p.paceThreshold)
-    gl.uniform1f(this.u('uGateWidth'), p.paceRamp)
     gl.uniform1f(this.u('uWarp'), p.revealWarp)
     gl.uniform1f(this.u('uWarpScale'), p.revealWarpScale)
     gl.uniform1f(this.u('uThreshold'), p.revealThreshold)
     gl.uniform1f(this.u('uEdge'), p.revealEdge)
-    gl.uniform1f(this.u('uBurnStart'), p.burnStart)
     gl.uniform1f(this.u('uBurnSoft'), p.burnSoftness)
     gl.uniform1f(this.u('uBurnGlow'), p.burnGlow)
     gl.uniform1f(this.u('uRelight'), p.relight)
-    gl.uniform1f(this.u('uPeriod'), p.outlinePeriod)
-    gl.uniform1f(this.u('uStagger'), p.outlineStagger)
-    gl.uniform1f(this.u('uWaveWidth'), p.outlineWidth)
-    gl.uniform1f(this.u('uLineScale'), p.bgLineScale)
-    gl.uniform1f(this.u('uLineCount'), p.bgLineCount)
-    gl.uniform1f(this.u('uLineThickness'), p.bgLineThickness)
-    gl.uniform1f(this.u('uLineOpacity'), p.bgLineOpacity)
-    gl.uniform1f(this.u('uWaveAmount'), p.bgWaveAmount)
-    gl.uniform1f(this.u('uWaveSpeed'), p.bgWaveSpeed)
-    gl.uniform1f(this.u('uBgReveal'), p.bgRevealOpacity)
-    gl.uniform1f(this.u('uBgGrey'), p.bgRevealLightness)
-    gl.uniform1f(this.u('uBgGreyAlt'), p.bgRevealLightnessAlt)
+    gl.uniform1f(this.u('uAmbient'), p.ambient)
+    gl.uniform1f(this.u('uKey'), p.key)
+    gl.uniform1f(this.u('uPx'), 2 / this.canvas.height)
+    gl.uniform2f(this.u('uArtSize'), this.artSize, this.artSize)
+    gl.uniform1f(this.u('uLodBias'), Math.log2(this.artSize / 1024))
+    gl.uniform1i(this.u('uArt'), 0)
+    gl.uniform1i(this.u('uWire'), 1)
     for (const [name, [r, g, b]] of Object.entries(this.colours)) gl.uniform3f(this.u(name), r, g, b)
-    gl.uniform1i(this.u('uLed'), 0)
     this.staticDirty = false
   }
 
@@ -673,50 +713,73 @@ export class HeroScene {
     const gl = this.gl
     const p = this.params
     const aspect = this.width / this.height
-    gl.useProgram(this.program)
     if (this.staticDirty) this.writeStatic()
     gl.uniform1f(this.u('uTime'), t)
     gl.uniform1f(this.u('uWarpTime'), t * p.revealSpeed)
-    gl.uniform1f(this.u('uPace'), this.pace)
     gl.uniform1f(this.u('uIntro'), this.intro)
-    gl.uniform1f(this.u('uWaveOpacity'), p.outlineOpacity * Math.min(1, this.intro * 2))
-    // The trail only matters while the reveal can show; skip the upload when it cannot.
-    if (this.pace > 0.001 || this.trailDirty) {
-      gl.uniform2fv(this.u('uTrail'), this.trail)
-      const active = Math.min(this.samples, Math.ceil(p.trailLength * (this.samples - 1)) + 1)
-      const margin = p.trailRadius + p.revealWarp * 0.22 + 0.05
+    gl.uniform1f(this.u('uBurnFront'), smoothstep(p.burnStart, 1, this.intro))
+    gl.uniform1f(this.u('uEye'), (0.86 + 0.14 * Math.sin(t * 1.7)) * smoothstep(0, 0.12, this.intro) + this.boost)
+    const pulseAge = this.pulse.at < 0 ? -1 : t - this.pulse.at
+    if (pulseAge > PULSE_SECONDS) this.pulse.at = -1
+    gl.uniform3f(this.u('uPulse'), this.pulse.x * aspect, -this.pulse.y, pulseAge > PULSE_SECONDS ? -1 : pulseAge)
+
+    // Precompute trail gate, aspect-scaled vertices, taper weights, radii, and tight AABB.
+    const gate = smoothstep(p.paceThreshold, p.paceThreshold + p.paceRamp, this.pace)
+    if (gate > 0 || this.trailDirty) {
+      gl.uniform1f(this.u('uTrailGate'), gate)
+      const span = Math.max(p.trailLength * (this.samples - 1), 1)
+      const segs = Math.min(this.samples - 1, Math.ceil(span))
+      const radius = p.trailRadius * (p.trailIdleScale + (1 - p.trailIdleScale) * this.pace)
+      const taper = p.trailTaper * (p.trailTaperIdle + (p.trailTaperFast - p.trailTaperIdle) * this.pace)
+      const pts = this.trailPts
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-      for (let i = 0; i < active; i++) {
+      for (let i = 0; i <= segs; i++) {
         const x = this.trail[i * 2] * aspect
         const y = this.trail[i * 2 + 1]
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x)
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y)
+        const w = i < segs ? Math.pow(1 - i / span, taper) : 0
+        const o = i * 4
+        pts[o] = x
+        pts[o + 1] = y
+        pts[o + 2] = w
+        pts[o + 3] = radius * w
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
       }
+      const margin = radius + p.revealWarp * 0.15 + 0.04
+      gl.uniform4fv(this.u('uTrailPts'), pts)
+      gl.uniform1i(this.u('uTrailSegs'), segs)
       gl.uniform2f(this.u('uTrailMin'), minX - margin, minY - margin)
       gl.uniform2f(this.u('uTrailMax'), maxX + margin, maxY + margin)
-      this.trailDirty = this.pace > 0.001
+      this.trailDirty = gate > 0
     }
+
+    const lx = this.smoothed.x
+    const ly = -this.smoothed.y
+    // Precompute normalized light & Blinn-Phong half-vector plus shadow offset.
+    const ldx = lx * 1.4, ldy = ly * 1.1 + 0.25, ldz = 1.0
+    const lInv = 1 / Math.hypot(ldx, ldy, ldz)
+    const nlx = ldx * lInv, nly = ldy * lInv, nlz = ldz * lInv
+    const hdz = nlz + 1.0
+    const hInv = 1 / Math.hypot(nlx, nly, hdz)
+    gl.uniform3f(this.u('uLightDir'), nlx, nly, nlz)
+    gl.uniform3f(this.u('uHalfDir'), nlx * hInv, nly * hInv, hdz * hInv)
+    gl.uniform2f(this.u('uLight'), lx * aspect, ly)
+    gl.uniform2f(this.u('uGaze'), Math.max(-1, Math.min(1, lx * 1.6)), ly)
+    gl.uniform2f(this.u('uShadowOff'), -lx * 0.026, -ly * 0.020 - 0.036)
+
     const cx = this.fit.x * aspect + this.smoothed.x * p.subjectParallax
     const cy = this.fit.y - this.smoothed.y * p.subjectParallax - this.riseOffset(t)
     gl.uniform3f(this.u('uCenter'), cx, cy, this.fit.scale)
-    gl.uniform2f(this.u('uLight'), this.smoothed.x, -this.smoothed.y)
-    gl.activeTexture(gl.TEXTURE0)
-    gl.bindTexture(gl.TEXTURE_2D, this.ledTexture)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
-  /**
-   * The ticker's frame budget for this scene. Full rate while something is
-   * moving fast (the burn, the rise, a cursor stroke); 30fps once only the
-   * ambient drift is left, which nobody can tell apart and costs half.
-   */
   frameInterval() {
     const t = this.startTime === null ? 0 : (performance.now() - this.startTime) / 1000
     const rising = this.riseStarted && (this.riseAt === null || t - this.riseAt < this.params.riseDuration)
-    // While the page scrolls the hero is sliding away under the next block:
-    // half rate leaves the GPU to the scroll. The intro still runs at full rate.
     if (this.intro >= 1 && isScrolling()) return CAP_30
-    const busy = this.intro < 1 || rising || this.pace > 0.01 || this.pointerMoving
+    const busy = this.intro < 1 || rising || this.pace > 0.01 || this.pointerMoving || this.pulse.at >= 0 || this.boostTarget > 0
     return busy ? this.tier.frameInterval : CAP_30
   }
 
@@ -724,10 +787,27 @@ export class HeroScene {
     if (this.disposed) return
     this.disposed = true
     clearTimeout(this.pointerTimer)
+    if (this.artImg) {
+      this.artImg.onload = null
+      this.artImg.onerror = null
+      this.artImg = null
+    }
+    if (this.wireImg) {
+      this.wireImg.onload = null
+      this.wireImg.onerror = null
+      this.wireImg = null
+    }
     const gl = this.gl
     gl.useProgram(null)
+    if (this.artTexture) {
+      gl.deleteTexture(this.artTexture)
+      this.artTexture = null
+    }
+    if (this.wireTexture) {
+      gl.deleteTexture(this.wireTexture)
+      this.wireTexture = null
+    }
     gl.deleteBuffer(this.buffer)
-    gl.deleteTexture(this.ledTexture)
     gl.deleteProgram(this.program)
     for (const shader of this.shaders) gl.deleteShader(shader)
   }

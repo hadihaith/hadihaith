@@ -11,18 +11,20 @@ export const FIGURE = { tension: 200, friction: 24 }
 export const TYPE = { tension: 210, friction: 24 }
 export const YEAR = { tension: 190, friction: 24 }
 export const COPY = { tension: 110, friction: 26 }
-export const COPY_FAST = { tension: 150, friction: 24 }
 export const NAME = { tension: 190, friction: 24 }
 export const LABEL = { tension: 110, friction: 26 }
-export const YEAR_SETTLE = { tension: 32, friction: 26 }
 export const TRIGGER = { tension: 140, friction: 30 }
 
 const PRECISION = 0.001
 const active = new Set<Spring>()
+const snapshot: Spring[] = []
 let unsub: (() => void) | null = null
 
 const tick = (now: number) => {
-  for (const s of [...active]) s.advance(now)
+  snapshot.length = 0
+  for (const s of active) snapshot.push(s)
+  for (let i = 0; i < snapshot.length; i++) snapshot[i].advance(now)
+  snapshot.length = 0
   if (!active.size && unsub) {
     unsub()
     unsub = null

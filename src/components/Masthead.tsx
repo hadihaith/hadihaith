@@ -5,6 +5,8 @@ import { ITEM, SHEET, Spring } from '../engine/spring'
 import { lenis } from '../engine/ticker'
 import { LINKS, NAV } from '../data'
 import { follow, url, useRoute } from '../router'
+import { Sigil } from './Shared'
+import doomEmblem from '../media/doom-emblem.svg'
 
 const isCurrent = (href: string, route: string) => href === route
 
@@ -19,7 +21,9 @@ export function Logo({ onClick }: { onClick?: () => void }) {
         follow('/', e)
       }}
     >
-      <span className="logo-mark" aria-hidden="true">HH</span>
+      <span className="logo-crest" aria-hidden="true">
+        <img src={doomEmblem} width={36} height={36} alt="" decoding="async" />
+      </span>
       <span className="logo-word" aria-hidden="true">hadihaith</span>
     </a>
   )
@@ -52,6 +56,7 @@ function Sheet({ onClose }: { onClose: () => void }) {
   const items = [...NAV, { label: 'github', href: LINKS.github }]
   return createPortal(
     <div ref={ref} className="sheet" role="dialog" aria-modal="true" aria-label="Menu" style={{ opacity: 0 }}>
+      <Sigil className="sheet-sigil" />
       <div className="sheet-top">
         <Logo onClick={onClose} />
         <button ref={close} type="button" className="sheet-close" aria-label="Close menu" onClick={onClose}>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7e2a0"/><stop offset=".5" stop-color="#d4af5a"/><stop offset="1" stop-color="#7a5b22"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f2f7f3"/><stop offset="1" stop-color="#a3b3a9"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a5b5ab"/><stop offset="1" stop-color="#55655c"/></linearGradient>
+  </defs>
+  <path d="M19.5 1.8h25L62.2 19.5v25L44.5 62.2h-25L1.8 44.5v-25Z" fill="#070908" stroke="url(#g)" stroke-width="2.8"/>
+  <path d="M32 9 20 12.5 14.5 25l3 17.5L25 53l7 2Z" fill="url(#l)"/>
+  <path d="M32 9 44 12.5 49.5 25l-3 17.5L39 53l-7 2Z" fill="url(#r)"/>
+  <path d="m15.5 22.5 16.5 5 16.5-5-1 8.5L36 34.5 32 31l-4 3.5L16.5 31Z" fill="#070908"/>
+  <path d="m18.6 25.8 9.2 3-1.6 2.9-6.9-1.8ZM45.4 25.8l-9.2 3 1.6 2.9 6.9-1.8Z" fill="#2ee67d"/>
+  <path d="M26 41v8.500M30 40.500v10M34 40.500v10M38 41v8.500" stroke="#070908" stroke-width="2.200"/>
+</svg>

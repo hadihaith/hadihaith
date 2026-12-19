@@ -82,11 +82,13 @@ export default function Viewer({
         </button>
       </div>
       <figure className="viewer-figure">
-        <img key={current.key} src={current.src} width={current.w} height={current.h} alt={current.alt} decoding="async" />
+        <span className="viewer-stage">
+          <img key={current.key} src={current.src} width={current.w} height={current.h} alt={current.alt} decoding="async" />
+        </span>
         <figcaption>
           <span>{current.caption}</span>
           {current.link && (
-            <a className="viewer-link" href={current.link.href} target="_blank" rel="noreferrer">
+            <a className="text-link" href={current.link.href} target="_blank" rel="noreferrer">
               {current.link.label}
               <Arrow />
             </a>
@@ -102,10 +104,10 @@ export default function Viewer({
       </figure>
       {n > 1 && (
         <>
-          <button type="button" className="viewer-step viewer-prev" aria-label="Previous" onClick={() => step(-1)}>
+          <button type="button" className="btn viewer-step viewer-prev" aria-label="Previous" onClick={() => step(-1)}>
             <Arrow />
           </button>
-          <button type="button" className="viewer-step viewer-next" aria-label="Next" onClick={() => step(1)}>
+          <button type="button" className="btn viewer-step viewer-next" aria-label="Next" onClick={() => step(1)}>
             <Arrow />
           </button>
         </>

@@ -1,25 +1,44 @@
 import { useCallback, useEffect, useState } from 'react'
 import PageHead from '../components/PageHead'
 import Footer from '../sections/Footer'
-import { Chequer } from '../components/Shared'
+import { Shards, Title } from '../components/Shared'
 import Viewer from '../components/Viewer'
-import { Rise, Split } from '../engine/Reveal'
+import { Rise } from '../engine/Reveal'
 import { GALLERY, type GalleryCard } from '../data'
 import { photo } from '../media'
 import { landed } from '../router'
 
 const CARD_SIZES = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) 46vw, 24vw'
 const FEATURE_SIZES = [
-  '(max-width: 639px) calc(62vw - 30px), (max-width: 1023px) 58vw, 30vw',
-  '(max-width: 639px) calc(38vw - 19px), (max-width: 1023px) 36vw, 18vw',
+  '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) 94vw, 47vw',
+  '(max-width: 639px) calc(50vw - 27px), (max-width: 1023px) 46vw, 23vw',
 ]
+
+/**
+ * How many cards each card's row holds, so the last row is always full: `n`
+ * cards split into rows of about `ideal`, the longer rows last.
+ */
+const rowSizes = (n: number, ideal: number) => {
+  const rows = Math.max(1, Math.round(n / ideal))
+  return Array.from({ length: rows }, (_, r) => Math.floor((n + r) / rows)).flatMap((size) => Array<number>(size).fill(size))
+}
+/** From 1024 up the first four share their rows with the double-size card; below that every row is plain. */
+const WIDE = [4, 4, 4, 4, ...rowSizes(GALLERY.length - 5, 4.4)]
+const MEDIUM = rowSizes(GALLERY.length - 1, 3)
 
 function Card({ card, index, onOpen }: { card: GalleryCard; index: number; onOpen: (start: number) => void }) {
   const shown = card.feature ? card.photos.slice(0, 3) : card.photos.slice(0, 1)
   return (
-    <Rise as="li" className={`g-card${card.feature ? ' g-feature' : ''}`} delay={index * 90}>
+    <Rise
+      as="li"
+      className={`g-card${card.feature ? ' g-feature' : ''}`}
+      delay={(index % 4) * 80}
+      y="1.5rem"
+      mode="once"
+      style={card.feature ? undefined : ({ '--wide': 60 / WIDE[index - 1], '--medium': 60 / MEDIUM[index - 1] } as React.CSSProperties)}
+    >
       <button type="button" className="g-open" onClick={() => onOpen(0)} aria-label={`Open photos with ${card.title}`}>
-        <span className="g-media">
+        <span className="forged g-media">
           {shown.map((ph, k) => {
             const p = photo(ph.name)
             return (
@@ -63,17 +82,9 @@ export default function Gallery() {
         intro="Ambassadors, embassy evenings and leaders in tech, and what we talked about. Open a card to see the moment."
       />
       <section className="gallery" aria-labelledby="gallery-title">
-        <Chequer carry="light" className="chequer-gallery" />
+        <Shards carry="cloak" />
         <div className="gallery-inner">
-          <h2 id="gallery-title" className="gallery-title">
-            <Split text="conversations" delay={0} />
-            <span className="title-last">
-              <Split text="worth keeping" delay={130} />
-              <Rise as="span" className="title-stop" delay={240} fadeOnly>
-                .
-              </Rise>
-            </span>
-          </h2>
+          <Title id="gallery-title" lines={['conversations', 'worth keeping']} />
           <ul className="g-grid">
             {GALLERY.map((card, i) => (
               <Card key={card.id} card={card} index={i} onOpen={(start) => setOpen({ card, start })} />

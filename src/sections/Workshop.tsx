@@ -1,12 +1,13 @@
 import { useLayoutEffect, useState } from 'react'
-import { Rise, Split } from '../engine/Reveal'
-import { Arrow, Brackets, Chamfer, Chequer, Contours } from '../components/Shared'
+import { Rise } from '../engine/Reveal'
+import { Arrow, Cta, Shards, Title } from '../components/Shared'
 import PixelIcon from '../components/PixelIcon'
 import TicTacToe from '../components/TicTacToe'
 import { PROJECTS, type Project } from '../data'
+import { roman } from '../roman'
 
-/** The opening build and the playable one get a double-width card. */
-const isWide = (p: Project) => p.id === PROJECTS[0].id
+/** The opening build is double width; the playable one closes the grid across a full row. */
+const span = (p: Project) => (p.playable ? ' pc-wide pc-play' : p.id === PROJECTS[0].id ? ' pc-wide' : '')
 
 function ProjectCard({ project, index, flash }: { project: Project; index: number; flash: boolean }) {
   const [primary, ...rest] = project.links
@@ -14,13 +15,12 @@ function ProjectCard({ project, index, flash }: { project: Project; index: numbe
     <Rise
       as="li"
       id={`project-${project.id}`}
-      className={`pc-slot${isWide(project) ? ' pc-wide' : ''}${project.playable ? ' pc-play' : ''}`}
+      className={`pc-slot${span(project)}`}
       delay={(index % 3) * 90}
       y="1.5rem"
       mode="once"
     >
-      <article className={`pc${flash ? ' is-flash' : ''}`} aria-labelledby={`project-${project.id}-title`}>
-        <Brackets className="pc-brackets" />
+      <article className={`forged pc${flash ? ' is-flash' : ''}`} aria-labelledby={`project-${project.id}-title`}>
         <div className="pc-screen">
           {project.playable ? (
             <TicTacToe />
@@ -30,7 +30,7 @@ function ProjectCard({ project, index, flash }: { project: Project; index: numbe
         </div>
         <div className="pc-body">
           <p className="pc-meta">
-            <span>build {String(index + 1).padStart(2, '0')}</span>
+            <span>build {roman(index + 1)}</span>
             <span>{project.date}</span>
           </p>
           <h3 id={`project-${project.id}-title`} className="pc-title">
@@ -51,7 +51,7 @@ function ProjectCard({ project, index, flash }: { project: Project; index: numbe
             ))}
           </dl>
           <div className="pc-links">
-            <Chamfer href={primary.href} label={primary.label} w={220} cut={8} variant="solid" className="pc-cta" external />
+            <Cta href={primary.href} label={primary.label} external />
             {rest.map((l) => (
               <a key={l.href} className="pc-link" href={l.href} target="_blank" rel="noreferrer">
                 {l.label}
@@ -86,21 +86,12 @@ export default function Workshop() {
 
   return (
     <section className="workshop" id="workshop" aria-labelledby="workshop-title">
-      <Contours token="--paddock-contour" />
-      <Chequer carry="dark" className="chequer-workshop" />
+      <Shards carry="obsidian" />
 
       <div className="ws-head">
-        <h2 id="workshop-title" className="ws-title">
-          <Split text="from the" delay={0} />
-          <span className="title-last">
-            <Split text="workshop" delay={130} />
-            <Rise as="span" className="title-stop" delay={240} fadeOnly>
-              .
-            </Rise>
-          </span>
-        </h2>
-        <Rise as="p" className="ws-lede" delay={360}>
-          {PROJECTS.length} builds, from a NASA hackathon to a backpack that lights up. The last one is playable.
+        <Title id="workshop-title" lines={['from the', 'workshop']} />
+        <Rise as="p" className="lede ws-lede" delay={360}>
+          From a NASA hackathon to a backpack that lights up. The last one is playable.
         </Rise>
       </div>
 
