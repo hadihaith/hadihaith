@@ -204,10 +204,13 @@ void main() {
   vec2 s = (pt - uCenter.xy) / uCenter.z;
   vec2 uv = vec2(s.x / ${SUBJECT_SPAN.toFixed(3)} + 0.5, (s.y - (${SUBJECT_BOTTOM.toFixed(3)})) / ${SUBJECT_SPAN.toFixed(3)});
   bool inUv = uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0;
+  // Measured out here, not inside the branches below: a plain texture() there has undefined
+  // derivatives along the square's edge, reads the blurriest mip and draws the square's outline.
+  vec2 uvx = dFdx(uv), uvy = dFdy(uv);
   vec4 tex = vec4(0.0);
   float inside = 0.0;
   if (inUv) {
-    tex = texture(uArt, uv);
+    tex = textureGrad(uArt, uv, uvx, uvy);
     inside = smoothstep(0.02, 0.92, tex.a);
   }
 
@@ -258,10 +261,10 @@ void main() {
   // ---------- The mask ----------
   if (inside > 0.001) {
     vec2 ts = 1.6 / uArtSize;
-    vec4 tL = texture(uArt, uv - vec2(ts.x, 0.0));
-    vec4 tR = texture(uArt, uv + vec2(ts.x, 0.0));
-    vec4 tD = texture(uArt, uv - vec2(0.0, ts.y));
-    vec4 tU = texture(uArt, uv + vec2(0.0, ts.y));
+    vec4 tL = textureGrad(uArt, uv - vec2(ts.x, 0.0), uvx, uvy);
+    vec4 tR = textureGrad(uArt, uv + vec2(ts.x, 0.0), uvx, uvy);
+    vec4 tD = textureGrad(uArt, uv - vec2(0.0, ts.y), uvx, uvy);
+    vec4 tU = textureGrad(uArt, uv + vec2(0.0, ts.y), uvx, uvy);
     vec2 g = vec2(luma(tR.rgb) * tR.a - luma(tL.rgb) * tL.a, luma(tU.rgb) * tU.a - luma(tD.rgb) * tD.a) * 4.0;
     vec3 n = normalize(vec3(-g * 2.6, 1.0));
 
@@ -282,7 +285,7 @@ void main() {
     solid += uAccent * smoothstep(0.12, 0.62, back) * 0.34;
 
     // The arcane state: near-black iron, every seam burning.
-    vec4 wire = texture(uWire, uv);
+    vec4 wire = textureGrad(uWire, uv, uvx, uvy);
     float halo = textureLod(uWire, uv, 2.6 + uLodBias).a;
     float flow = 0.62 + 0.38 * sin(art.y * 0.045 + fbm(art * 0.008) * 9.0 - t * 2.4);
     float wireGold = smoothstep(0.08, 0.22, wire.r - wire.b) * wire.a;
